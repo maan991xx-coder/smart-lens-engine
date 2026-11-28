@@ -8,3 +8,34 @@ export 'src/content/lexicon.dart' show ContentPackException, Lexicon;
 export 'src/content/lexicon_entry.dart'
     show Category, LexiconEntry, Review, ReviewStatus;
 export 'src/safety/safety_policy.dart' show SafetyPolicy;
+export 'src/ports/ports.dart'
+    show
+        Camera,
+        Clock,
+        Frame,
+        HeardResult,
+        Listener,
+        Recognition,
+        Recognizer,
+        Speaker,
+        SystemClock;
+export 'src/session/progress.dart'
+    show InMemoryProgressStore, ProgressStore, WordProgress;
+export 'src/session/safe_phrase.dart' show SafePhrase;
+export 'src/session/safety_gate.dart'
+    show GateDecision, RetryReason, SafetyGate, SayRetry, SayWord;
+export 'src/session/tutor_config.dart' show TutorConfig;
+export 'src/session/tutor_session.dart'
+    show
+        Busy,
+        Retried,
+        SessionEnded,
+        SessionState,
+        ShowPhrase,
+        ShowWord,
+        StateChanged,
+        TurnFailed,
+        TurnOutcome,
+        TutorEvent,
+        TutorSession,
+        WordTaught;

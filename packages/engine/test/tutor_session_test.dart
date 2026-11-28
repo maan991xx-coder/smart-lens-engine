@@ -1,0 +1,252 @@
+import 'package:smart_lens_engine/smart_lens_engine.dart';
+import 'package:test/test.dart';
+
+import 'fakes.dart';
+import 'test_lexicon.dart';
+
+void main() {
+  late FakeCamera camera;
+  late FakeRecognizer recognizer;
+  late FakeSpeaker speaker;
+  late FakeListener listener;
+  late FakeClock clock;
+  late InMemoryProgressStore progress;
+  late TutorSession session;
+  late List<TutorEvent> events;
+
+  final lexicon = testLexicon();
+
+  /// Every audio path the device may ever play.
+  final allowedAudio = {
+    for (final e in lexicon.approved) e.audio!,
+    for (final p in SafePhrase.values) p.audio,
+  };
+
+  TutorSession build({int childAge = 4}) {
+    final s = TutorSession(
+      lexicon: lexicon,
+      config: TutorConfig(childAge: childAge),
+      camera: camera,
+      recognizer: recognizer,
+      speaker: speaker,
+      listener: listener,
+      progress: progress,
+      clock: clock,
+    );
+    s.events.listen(events.add);
+    return s;
+  }
+
+  setUp(() {
+    camera = FakeCamera();
+    recognizer = FakeRecognizer();
+    speaker = FakeSpeaker()..camera = camera;
+    listener = FakeListener();
+    clock = FakeClock(DateTime.utc(2026, 11, 28, 18));
+    progress = InMemoryProgressStore();
+    events = [];
+    session = build();
+  });
+
+  tearDown(() {
+    // Rule 1: nothing outside the lexicon and the fixed phrases is ever played.
+    expect(speaker.played.toSet().difference(allowedAudio), isEmpty);
+    // Rule 3: every frame is wiped by the end of every turn.
+    expect(camera.captured.every((f) => f.isWiped), isTrue);
+    // Rule 3: no frame is still readable while the device speaks.
+    expect(speaker.framesWipedWhenSpeaking, everyElement(isTrue));
+    // Rule 1: the screen only shows lexicon words and fixed phrases.
+    for (final e in events) {
+      expect(e, anyOf(isA<StateChanged>(), isA<ShowWord>(), isA<ShowPhrase>()));
+    }
+  });
+
+  group('a confident, approved object', () {
+    setUp(() => recognizer.next = [const Recognition('cup', 0.95)]);
+
+    test('says the word, listens, praises, and records a star', () async {
+      final outcome = await session.runTurn();
+
+      expect(outcome, isA<WordTaught>());
+      expect((outcome as WordTaught).repeated, isTrue);
+      expect(speaker.played, ['audio/ar/cup.opus', SafePhrase.wellDone.audio]);
+      expect(recognizer.frameWasReadable, isTrue);
+      expect(listener.lastTimeout, session.config.listenTimeout);
+
+      final saved = progress.all['cup']!;
+      expect(saved.attempts, 1);
+      expect(saved.stars, 1);
+      expect(session.state, SessionState.idle);
+    });
+
+    test(
+      'a silent child hears "let\'s say it together" and the word again',
+      () async {
+        listener.next = const HeardResult.silence();
+
+        final outcome = await session.runTurn() as WordTaught;
+
+        expect(outcome.repeated, isFalse);
+        expect(speaker.played, [
+          'audio/ar/cup.opus',
+          SafePhrase.sayItTogether.audio,
+          'audio/ar/cup.opus',
+        ]);
+        expect(speaker.played, isNot(contains(SafePhrase.wellDone.audio)));
+        expect(progress.all['cup']!.attempts, 1);
+        expect(progress.all['cup']!.stars, 0);
+      },
+    );
+
+    test('stars stop at three', () async {
+      for (var i = 0; i < 5; i++) {
+        await session.runTurn();
+      }
+      expect(progress.all['cup']!.attempts, 5);
+      expect(progress.all['cup']!.stars, WordProgress.maxStars);
+    });
+
+    test('the screen shows the word, then the praise', () async {
+      await session.runTurn();
+      final shown = events
+          .where((e) => e is ShowWord || e is ShowPhrase)
+          .map(
+            (e) => switch (e) {
+              ShowWord(:final entry) => entry.arabic,
+              ShowPhrase(:final phrase) => phrase.arabic,
+              _ => '',
+            },
+          )
+          .toList();
+      expect(shown, ['كُوب', SafePhrase.wellDone.arabic]);
+    });
+
+    test('the states run in order and end idle', () async {
+      await session.runTurn();
+      final states = events
+          .whereType<StateChanged>()
+          .map((e) => e.state)
+          .toList();
+      expect(states, [
+        SessionState.capturing,
+        SessionState.recognizing,
+        SessionState.speaking,
+        SessionState.listening,
+        SessionState.speaking,
+        SessionState.idle,
+      ]);
+    });
+  });
+
+  group('nothing safe to name', () {
+    for (final (name, recs, reason) in [
+      ('nothing seen', <Recognition>[], RetryReason.nothingSeen),
+      (
+        'low confidence',
+        [const Recognition('cup', 0.5)],
+        RetryReason.lowConfidence,
+      ),
+      (
+        'a person in view',
+        [const Recognition('person', 0.9)],
+        RetryReason.blockedInView,
+      ),
+      (
+        'a draft word',
+        [const Recognition('cat', 0.99)],
+        RetryReason.notInLexicon,
+      ),
+      (
+        'a word for older children',
+        [const Recognition('book', 0.99)],
+        RetryReason.notInLexicon,
+      ),
+    ]) {
+      test('$name: plays only the retry phrase', () async {
+        recognizer.next = recs;
+        final outcome = await session.runTurn();
+        expect((outcome as Retried).reason, reason);
+        expect(speaker.played, [SafePhrase.tryAnother.audio]);
+        expect(listener.lastTimeout, isNull);
+        expect(progress.all, isEmpty);
+      });
+    }
+  });
+
+  group('hardware failures never reach the child as errors', () {
+    test('camera failure', () async {
+      camera.failWith = StateError('camera unplugged');
+      final outcome = await session.runTurn();
+      expect(outcome, isA<TurnFailed>());
+      expect(speaker.played, [SafePhrase.tryAnother.audio]);
+      expect(session.state, SessionState.idle);
+    });
+
+    test('recognizer failure still wipes the frame', () async {
+      recognizer.failWith = StateError('model crashed');
+      final outcome = await session.runTurn();
+      expect(outcome, isA<TurnFailed>());
+      expect(camera.captured.single.isWiped, isTrue);
+    });
+
+    test('speaker failure', () async {
+      recognizer.next = [const Recognition('cup', 0.95)];
+      speaker.failWith = StateError('no audio');
+      final outcome = await session.runTurn();
+      expect(outcome, isA<TurnFailed>());
+      expect(session.state, SessionState.idle);
+    });
+
+    test('the session keeps working after a failure', () async {
+      recognizer.failWith = StateError('model crashed');
+      await session.runTurn();
+      recognizer.failWith = null;
+      recognizer.next = [const Recognition('cup', 0.95)];
+      expect(await session.runTurn(), isA<WordTaught>());
+    });
+  });
+
+  test('a second press during a turn is ignored', () async {
+    recognizer.next = [const Recognition('cup', 0.95)];
+    final first = session.runTurn();
+    final second = await session.runTurn();
+    expect(second, isA<Busy>());
+    expect(await first, isA<WordTaught>());
+    expect(camera.captured, hasLength(1));
+  });
+
+  group('session limits', () {
+    test(
+      'after the session length, says "time for a break" and ends',
+      () async {
+        clock.advance(session.config.sessionLength);
+        final outcome = await session.runTurn();
+        expect(outcome, isA<SessionEnded>());
+        expect(speaker.played, [SafePhrase.timeForBreak.audio]);
+        expect(session.isEnded, isTrue);
+        expect(camera.captured, isEmpty);
+      },
+    );
+
+    test('an ended session refuses more turns', () async {
+      await session.end();
+      expect(await session.runTurn(), isA<SessionEnded>());
+      expect(camera.captured, isEmpty);
+      expect(speaker.played, isEmpty);
+    });
+
+    test('just under the limit still runs a turn', () async {
+      recognizer.next = [const Recognition('cup', 0.95)];
+      clock.advance(session.config.sessionLength - const Duration(seconds: 1));
+      expect(await session.runTurn(), isA<WordTaught>());
+    });
+  });
+
+  test('progress stores only the word id, attempts and stars', () async {
+    recognizer.next = [const Recognition('cup', 0.95)];
+    await session.runTurn();
+    final saved = progress.all.values.single;
+    expect(progress.all.keys, ['cup']);
+    expect(saved.entryId, 'cup');
+  });
+}

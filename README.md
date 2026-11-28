@@ -9,7 +9,7 @@ Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follow
 ## How it fits together
 
 - **Engine core** (`packages/engine`) — pure Dart, no network, no runtime dependencies. Holds the
-  reviewed lexicon and the safety rules. It will also hold the session state machine (step 2).
+  reviewed lexicon, the safety gate and the session state machine.
 - **Adapters** (later) — camera, vision model, audio. TFLite on phones, RKNN on the RK3566 board.
 - **App shell** (later) — a Flutter app for Android first, then the same engine on the device.
 - **Content** (`content/`) — the lexicon as reviewable JSON. A teacher approves each word.
@@ -20,8 +20,8 @@ Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follow
 |------|------|--------|
 | 0 | Repository, safety rules, CI | done |
 | 1 | Content pack format, Arabic diacritics validator, seed lexicon | done (seed awaits review) |
-| 2 | Engine state machine and safety gate, with fake camera and microphone | next |
-| 3 | Object recognition adapter, measured on real household photos | |
+| 2 | Engine state machine and safety gate, with fake camera and microphone | done |
+| 3 | Object recognition adapter, measured on real household photos | next |
 | 4 | Audio: recorded words, listening for the child's repeat | |
 | 5 | Android app shell, parent gate, session limits | |
 | 6 | Field test with 3–5 children, with parents' consent | |
