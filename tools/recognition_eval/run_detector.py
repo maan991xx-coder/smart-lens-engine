@@ -84,10 +84,15 @@ class Detector:
         pixels = np.asarray(resized, dtype=np.float32)[None] / 127.5 - 1.0
         self.interpreter.set_tensor(self.input, pixels)
         self.interpreter.invoke()
-        logits = self.interpreter.get_tensor(self.scores_out)[0]
+        probabilities = self.interpreter.get_tensor(self.scores_out)[0]
         deltas = self.interpreter.get_tensor(self.boxes_out)[0]
 
-        scores = 1 / (1 + np.exp(-logits))
+        # The MediaPipe model applies the sigmoid inside the graph, so these
+        # are already probabilities. Applying it again squashes every score
+        # into 0.5-0.73 and hides the real confidence.
+        if probabilities.min() < 0.0 or probabilities.max() > 1.0:
+            raise ValueError("expected class probabilities in [0, 1] from the model")
+        scores = probabilities
         best_class = scores.argmax(axis=1)
         best_score = scores.max(axis=1)
         keep = best_score >= MIN_SCORE
