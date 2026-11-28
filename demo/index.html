@@ -167,6 +167,7 @@ const GUIDE_GAP_MS = 9000, SAME_WORD_GAP_MS = 15000, LISTEN_MS = 4000;
 const $ = (id) => document.getElementById(id);
 const video = $("video"), still = $("still"), fx = $("fx"), status = $("status");
 let detector, lexicon, stream, audioCtx, analyser;
+let clips = {}, playing = null;
 let busy = false, running = false, history = [], quest = null, source = "video";
 let lastSpokeAt = 0, lastWord = { id: null, at: 0 }, lastUnknown = { label: null, at: 0 };
 
@@ -178,6 +179,7 @@ async function load() {
     const [files, lex] = await Promise.all([
       FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"),
       fetch("../content/lexicon.json").then((r) => r.text()),
+      fetch("audio/clips.json").then((r) => r.json()).then((j) => { clips = j.clips; }).catch(() => {}),
     ]);
     lexicon = lex;
     detector = await ObjectDetector.createFromOptions(files, {
@@ -301,7 +303,7 @@ function stop() {
   running = false;
   stream?.getTracks().forEach((t) => t.stop());
   audioCtx?.close(); audioCtx = analyser = null;
-  speechSynthesis.cancel();
+  speechSynthesis.cancel(); playing?.pause();
   video.hidden = true; $("empty").hidden = false; $("card").hidden = true; $("quest").hidden = true;
   quest = null; target = null;
   $("start").textContent = "ابدأ";
@@ -397,12 +399,12 @@ async function teach(d) {
     const add = (html) => r.insertAdjacentHTML("beforeend", html);
 
     add(`<p class="line">${opening} <b>${d.arabic}</b></p>`);
-    await say(`${opening} ${d.arabic}`);
+    await say(opening, d.arabic);
     if (d.caution) { add(`<p class="line soft">${d.caution}</p>`); await say(d.caution); }
     for (const s of d.sentences) { add(`<p class="line">${s}</p>`); await say(s); }
 
     add(`<p class="line">${d.invite}… <b>${d.arabic}</b></p>`);
-    await say(`${d.invite}. ${d.arabic}`);
+    await say(d.invite, d.arabic);
 
     if (analyser) {
       const spoke = await listen();
@@ -411,7 +413,7 @@ async function teach(d) {
         add(`<p class="praise">${p} ⭐</p>`); burst(); await say(p);
       } else {
         const p = globalThis.smartLensPhrase("sayItTogether");
-        add(`<p class="line">${p}… <b>${d.arabic}</b></p>`); await say(`${p}. ${d.arabic}`);
+        add(`<p class="line">${p}… <b>${d.arabic}</b></p>`); await say(p, d.arabic);
       }
     }
     card.hidden = true;
@@ -425,7 +427,7 @@ async function teach(d) {
       q.innerHTML = `<span class="pic">${PICTURES[next.id] ?? "🔎"}</span><span>${next.invite} <b>${next.arabic}</b></span>`;
       q.hidden = false;
       add(`<p class="line soft">${next.invite} <b>${next.arabic}</b> 🔎</p>`);
-      await say(`${next.invite} ${next.arabic}`);
+      await say(next.invite, next.arabic);
     }
   } finally {
     $("card").hidden = true;
@@ -443,8 +445,26 @@ async function guide(d) {
   }
 }
 
-function say(text) {
-  // Preview voice from the browser. The device will play the team's recordings.
+// Speak the parts in order. A line with a recorded clip plays the clip (Nour's voice,
+// until the team records its own); anything without one falls back to the browser voice.
+async function say(...parts) {
+  const whole = parts.join(" ");
+  if (clips[whole]) return play(clips[whole]);
+  for (const part of parts) await (clips[part] ? play(clips[part]) : speak(part));
+}
+
+function play(file) {
+  return new Promise((resolve) => {
+    const a = new Audio(`audio/${file}`);
+    playing = a;
+    const done = () => { clearTimeout(timer); resolve(); };
+    const timer = setTimeout(done, 8000);
+    a.onended = done; a.onerror = done;
+    a.play().catch(done);
+  });
+}
+
+function speak(text) {
   return new Promise((resolve) => {
     if (!("speechSynthesis" in window)) return setTimeout(resolve, 1200);
     const u = new SpeechSynthesisUtterance(text);
