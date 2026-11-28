@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 1,
+  "packId": "ar_core",
+  "language": "ar",
+  "entries": [
+    {
+      "id": "cat",
+      "visionLabels": [
+        "cat"
+      ],
+      "arabic": "قِطَّة",
+      "root": [
+        "ق",
+        "ط",
+        "ط"
+      ],
+      "english": "cat",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "dog",
+      "visionLabels": [
+        "dog"
+      ],
+      "arabic": "كَلْب",
+      "root": [
+        "ك",
+        "ل",
+        "ب"
+      ],
+      "relatedWords": [
+        "كِلَاب"
+      ],
+      "english": "dog",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bird",
+      "visionLabels": [
+        "bird"
+      ],
+      "arabic": "طَائِر",
+      "root": [
+        "ط",
+        "ي",
+        "ر"
+      ],
+      "relatedWords": [
+        "طَارَ",
+        "طَيَرَان"
+      ],
+      "english": "bird",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "horse",
+      "visionLabels": [
+        "horse"
+      ],
+      "arabic": "حِصَان",
+      "root": [
+        "ح",
+        "ص",
+        "ن"
+      ],
+      "english": "horse",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "sheep",
+      "visionLabels": [
+        "sheep"
+      ],
+      "arabic": "خَرُوف",
+      "root": [
+        "خ",
+        "ر",
+        "ف"
+      ],
+      "english": "sheep",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "cow",
+      "visionLabels": [
+        "cow"
+      ],
+      "arabic": "بَقَرَة",
+      "root": [
+        "ب",
+        "ق",
+        "ر"
+      ],
+      "english": "cow",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "elephant",
+      "visionLabels": [
+        "elephant"
+      ],
+      "arabic": "فِيل",
+      "root": [
+        "ف",
+        "ي",
+        "ل"
+      ],
+      "english": "elephant",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bear",
+      "visionLabels": [
+        "bear"
+      ],
+      "arabic": "دُبّ",
+      "root": [
+        "د",
+        "ب",
+        "ب"
+      ],
+      "english": "bear",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "giraffe",
+      "visionLabels": [
+        "giraffe"
+      ],
+      "arabic": "زَرَافَة",
+      "root": [
+        "ز",
+        "ر",
+        "ف"
+      ],
+      "english": "giraffe",
+      "category": "animal",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "apple",
+      "visionLabels": [
+        "apple"
+      ],
+      "arabic": "تُفَّاحَة",
+      "root": [
+        "ت",
+        "ف",
+        "ح"
+      ],
+      "english": "apple",
+      "category": "food",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "banana",
+      "visionLabels": [
+        "banana"
+      ],
+      "arabic": "مَوْزَة",
+      "root": [
+        "م",
+        "و",
+        "ز"
+      ],
+      "english": "banana",
+      "category": "food",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "orange",
+      "visionLabels": [
+        "orange"
+      ],
+      "arabic": "بُرْتُقَالَة",
+      "english": "orange",
+      "category": "food",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "carrot",
+      "visionLabels": [
+        "carrot"
+      ],
+      "arabic": "جَزَرَة",
+      "root": [
+        "ج",
+        "ز",
+        "ر"
+      ],
+      "english": "carrot",
+      "category": "food",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "cake",
+      "visionLabels": [
+        "cake"
+      ],
+      "arabic": "كَعْكَة",
+      "root": [
+        "ك",
+        "ع",
+        "ك"
+      ],
+      "english": "cake",
+      "category": "food",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "cup",
+      "visionLabels": [
+        "cup"
+      ],
+      "arabic": "كُوب",
+      "root": [
+        "ك",
+        "و",
+        "ب"
+      ],
+      "english": "cup",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bottle",
+      "visionLabels": [
+        "bottle"
+      ],
+      "arabic": "زُجَاجَة",
+      "root": [
+        "ز",
+        "ج",
+        "ج"
+      ],
+      "english": "bottle",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "spoon",
+      "visionLabels": [
+        "spoon"
+      ],
+      "arabic": "مِلْعَقَة",
+      "root": [
+        "ل",
+        "ع",
+        "ق"
+      ],
+      "english": "spoon",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bowl",
+      "visionLabels": [
+        "bowl"
+      ],
+      "arabic": "وِعَاء",
+      "root": [
+        "و",
+        "ع",
+        "ي"
+      ],
+      "english": "bowl",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "clock",
+      "visionLabels": [
+        "clock"
+      ],
+      "arabic": "سَاعَة",
+      "root": [
+        "س",
+        "و",
+        "ع"
+      ],
+      "english": "clock",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "vase",
+      "visionLabels": [
+        "vase"
+      ],
+      "arabic": "مَزْهَرِيَّة",
+      "root": [
+        "ز",
+        "ه",
+        "ر"
+      ],
+      "relatedWords": [
+        "زَهْرَة",
+        "أَزْهَار"
+      ],
+      "english": "vase",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "phone",
+      "visionLabels": [
+        "cell phone"
+      ],
+      "arabic": "هَاتِف",
+      "root": [
+        "ه",
+        "ت",
+        "ف"
+      ],
+      "english": "phone",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "toothbrush",
+      "visionLabels": [
+        "toothbrush"
+      ],
+      "arabic": "فُرْشَاة أَسْنَان",
+      "english": "toothbrush",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "chair",
+      "visionLabels": [
+        "chair"
+      ],
+      "arabic": "كُرْسِيّ",
+      "root": [
+        "ك",
+        "ر",
+        "س"
+      ],
+      "english": "chair",
+      "category": "furniture",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bed",
+      "visionLabels": [
+        "bed"
+      ],
+      "arabic": "سَرِير",
+      "root": [
+        "س",
+        "ر",
+        "ر"
+      ],
+      "english": "bed",
+      "category": "furniture",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "sofa",
+      "visionLabels": [
+        "couch"
+      ],
+      "arabic": "أَرِيكَة",
+      "root": [
+        "أ",
+        "ر",
+        "ك"
+      ],
+      "english": "sofa",
+      "category": "furniture",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "table",
+      "visionLabels": [
+        "dining table"
+      ],
+      "arabic": "طَاوِلَة",
+      "english": "table",
+      "category": "furniture",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "television",
+      "visionLabels": [
+        "tv"
+      ],
+      "arabic": "تِلْفَاز",
+      "english": "television",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "book",
+      "visionLabels": [
+        "book"
+      ],
+      "arabic": "كِتَاب",
+      "root": [
+        "ك",
+        "ت",
+        "ب"
+      ],
+      "relatedWords": [
+        "كَتَبَ",
+        "كَاتِب",
+        "مَكْتَبَة"
+      ],
+      "english": "book",
+      "category": "school",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bag",
+      "visionLabels": [
+        "backpack"
+      ],
+      "arabic": "حَقِيبَة",
+      "root": [
+        "ح",
+        "ق",
+        "ب"
+      ],
+      "english": "bag",
+      "category": "school",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "ball",
+      "visionLabels": [
+        "sports ball"
+      ],
+      "arabic": "كُرَة",
+      "root": [
+        "ك",
+        "ر",
+        "و"
+      ],
+      "english": "ball",
+      "category": "toy",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "doll",
+      "visionLabels": [
+        "teddy bear"
+      ],
+      "arabic": "دُمْيَة",
+      "root": [
+        "د",
+        "م",
+        "ي"
+      ],
+      "english": "doll",
+      "category": "toy",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "umbrella",
+      "visionLabels": [
+        "umbrella"
+      ],
+      "arabic": "مِظَلَّة",
+      "root": [
+        "ظ",
+        "ل",
+        "ل"
+      ],
+      "relatedWords": [
+        "ظِلّ"
+      ],
+      "english": "umbrella",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "plant",
+      "visionLabels": [
+        "potted plant"
+      ],
+      "arabic": "نَبْتَة",
+      "root": [
+        "ن",
+        "ب",
+        "ت"
+      ],
+      "relatedWords": [
+        "نَبَات"
+      ],
+      "english": "plant",
+      "category": "nature",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "car",
+      "visionLabels": [
+        "car"
+      ],
+      "arabic": "سَيَّارَة",
+      "root": [
+        "س",
+        "ي",
+        "ر"
+      ],
+      "relatedWords": [
+        "سَارَ"
+      ],
+      "english": "car",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bicycle",
+      "visionLabels": [
+        "bicycle"
+      ],
+      "arabic": "دَرَّاجَة",
+      "root": [
+        "د",
+        "ر",
+        "ج"
+      ],
+      "english": "bicycle",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "bus",
+      "visionLabels": [
+        "bus"
+      ],
+      "arabic": "حَافِلَة",
+      "root": [
+        "ح",
+        "ف",
+        "ل"
+      ],
+      "english": "bus",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "airplane",
+      "visionLabels": [
+        "airplane"
+      ],
+      "arabic": "طَائِرَة",
+      "root": [
+        "ط",
+        "ي",
+        "ر"
+      ],
+      "relatedWords": [
+        "طَارَ",
+        "مَطَار"
+      ],
+      "english": "airplane",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "boat",
+      "visionLabels": [
+        "boat"
+      ],
+      "arabic": "قَارِب",
+      "root": [
+        "ق",
+        "ر",
+        "ب"
+      ],
+      "english": "boat",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "train",
+      "visionLabels": [
+        "train"
+      ],
+      "arabic": "قِطَار",
+      "root": [
+        "ق",
+        "ط",
+        "ر"
+      ],
+      "english": "train",
+      "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    }
+  ]
+}

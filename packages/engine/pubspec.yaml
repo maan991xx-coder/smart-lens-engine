@@ -1,0 +1,12 @@
+name: smart_lens_engine
+description: Offline, child-safe engine for Smart Lens, an Arabic object-naming tutor for children aged 3+.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.8.0
+
+# Safety rule 4: no runtime dependencies, so nothing in the engine can reach the network.
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
