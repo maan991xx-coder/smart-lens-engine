@@ -30,6 +30,34 @@ Lexicon sharpLexicon() => Lexicon.fromJsonString(
   ),
 );
 
+/// car (approved) with two example sentences.
+Lexicon sentenceLexicon() => Lexicon.fromJsonString(
+  jsonEncode(
+    pack([
+      entry(
+          id: 'car',
+          visionLabels: ['car'],
+          arabic: 'سَيَّارَة',
+          root: ['س', 'ي', 'ر'],
+          english: 'car',
+          gender: 'f',
+          category: 'vehicle',
+          audio: 'audio/ar/car.opus',
+        )
+        ..['sentences'] = [
+          {
+            'arabic': 'السَّيَّارَةُ تَسِيرُ فِي الشَّارِعِ',
+            'audio': 'audio/ar/car_s1.opus',
+          },
+          {
+            'arabic': 'نَرْكَبُ السَّيَّارَةَ مَعَ أَهْلِنَا',
+            'audio': 'audio/ar/car_s2.opus',
+          },
+        ],
+    ]),
+  ),
+);
+
 /// cup (approved, 3+), mug (approved, same word family test), book
 /// (approved, 6+), cat (draft).
 Lexicon testLexicon() => Lexicon.fromJsonString(

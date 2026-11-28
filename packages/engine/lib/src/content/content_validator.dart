@@ -50,6 +50,7 @@ abstract final class ContentValidator {
     'arabic',
     'root',
     'relatedWords',
+    'sentences',
     'english',
     'gender',
     'category',
@@ -59,6 +60,11 @@ abstract final class ContentValidator {
   };
 
   static const Set<String> _reviewKeys = {'status', 'reviewer', 'date'};
+
+  static const Set<String> _sentenceKeys = {'arabic', 'audio'};
+
+  /// Most sentences an entry may carry.
+  static const int maxSentences = 3;
 
   static final RegExp _slug = RegExp(r'^[a-z][a-z0-9_]{0,47}$');
   static final RegExp _visionLabel = RegExp(r'^[a-z][a-z0-9 ]{0,47}$');
@@ -231,6 +237,13 @@ abstract final class ContentValidator {
       }
     }
 
+    final sentences = _validateSentences(
+      raw['sentences'],
+      arabic is String ? arabic : null,
+      '$path.sentences',
+      issues,
+    );
+
     final english = raw['english'];
     if (english is! String || !_english.hasMatch(english)) {
       issues.add(ContentIssue('$path.english', 'must be a short English word'));
@@ -275,6 +288,16 @@ abstract final class ContentValidator {
     }
 
     final review = _validateReview(raw['review'], '$path.review', issues);
+    if (review != null &&
+        review.isApproved &&
+        sentences.any((s) => s.audio == null)) {
+      issues.add(
+        ContentIssue(
+          '$path.sentences',
+          'an approved entry needs a recording of every sentence',
+        ),
+      );
+    }
     if (review != null && review.isApproved && audio == null) {
       issues.add(
         ContentIssue(
@@ -292,6 +315,7 @@ abstract final class ContentValidator {
       arabic: arabic as String,
       root: root == null ? null : List.unmodifiable(root),
       relatedWords: List.unmodifiable(relatedWords),
+      sentences: List.unmodifiable(sentences),
       english: english as String,
       gender: gender!,
       category: category!,
@@ -299,6 +323,61 @@ abstract final class ContentValidator {
       audio: audio as String?,
       review: review!,
     );
+  }
+
+  /// Short example sentences that use the word, for the device to say after
+  /// naming it. Each is fully diacritized and must contain the word.
+  static List<Sentence> _validateSentences(
+    Object? raw,
+    String? word,
+    String path,
+    List<ContentIssue> issues,
+  ) {
+    if (raw == null) return const [];
+    if (raw is! List<Object?> || raw.length > maxSentences) {
+      issues.add(
+        ContentIssue(path, 'must be a list of at most $maxSentences sentences'),
+      );
+      return const [];
+    }
+    final out = <Sentence>[];
+    for (var j = 0; j < raw.length; j++) {
+      final item = raw[j];
+      final itemPath = '$path[$j]';
+      if (item is! Map<String, Object?>) {
+        issues.add(ContentIssue(itemPath, 'must be a JSON object'));
+        continue;
+      }
+      _rejectUnknownKeys(item, _sentenceKeys, itemPath, issues);
+      final text = item['arabic'];
+      final audio = item['audio'];
+      final before = issues.length;
+      if (text is! String) {
+        issues.add(ContentIssue('$itemPath.arabic', 'must be a string'));
+      } else {
+        _checkArabic(text, '$itemPath.arabic', issues);
+        if (word != null &&
+            !ArabicText.stripDiacritics(
+              text,
+            ).contains(ArabicText.stripDiacritics(word))) {
+          issues.add(
+            ContentIssue('$itemPath.arabic', 'must use the word "$word"'),
+          );
+        }
+      }
+      if (audio != null && (audio is! String || !_audioPath.hasMatch(audio))) {
+        issues.add(
+          ContentIssue(
+            '$itemPath.audio',
+            'must look like audio/ar/<name>.opus',
+          ),
+        );
+      }
+      if (issues.length == before) {
+        out.add(Sentence(arabic: text as String, audio: audio as String?));
+      }
+    }
+    return out;
   }
 
   static Review? _validateReview(

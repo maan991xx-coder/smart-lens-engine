@@ -6,7 +6,7 @@ that will enforce it is named.
 
 | # | Rule | Enforced in | Proof |
 |---|------|-------------|-------|
-| 1 | **Closed content.** The child only ever hears or sees words from the reviewed lexicon. Nothing is generated at runtime: no LLM, no free text, no open chat. | `Lexicon.approvedForLabel` returns only entries from the loaded pack. `TutorSession` only shows `ShowWord` (a lexicon entry) or `ShowPhrase` (a fixed phrase). | `lexicon_test.dart`, `tutor_session_test.dart` (every test asserts only allowed audio is played) |
+| 1 | **Closed content.** The child only ever hears or sees words and example sentences from the reviewed lexicon, and the fixed phrases. Nothing is generated at runtime: no LLM, no free text, no open chat. | `Lexicon.approvedForLabel` returns only entries from the loaded pack. `TutorSession` only shows `ShowWord` (a lexicon entry) or `ShowPhrase` (a fixed phrase). | `lexicon_test.dart`, `tutor_session_test.dart` (every test asserts only allowed audio is played) |
 | 2 | **No guessing.** Below a confidence threshold, or when the two best guesses are close, the device does not name anything. Instead it guides the child to the same object ("let's come closer", "let's hold the lens still"). For a real object with no reviewed word yet, it says so warmly ("something lovely, we'll learn its name soon"). Weapons, drugs and smoking are never named; seen anywhere, the device gently moves on. People are named simply as «إِنْسَان», because the model cannot tell a man from a woman or a child. Knives and scissors are named and always followed by «اِنْتِبَاهٌ هَذَا شَيْءٌ حَادٌّ نَتْرُكُهُ لِلْكِبَارِ». | `SafetyGate.decide`, fed by `DetectionFocus`, which keeps only objects under the centre of the picture but keeps blocked objects anywhere. Floors in `SafetyPolicy` (confidence ≥ 0.6, margin ≥ 0.1) that `TutorConfig` cannot go below. Blocked labels are also rejected by the content validator. `SafetyPolicy.cautionVisionLabels` adds the caution phrase. | `safety_gate_test.dart`, `detection_focus_test.dart`, `content_validator_test.dart`, `tutor_session_test.dart` |
 | 3 | **Images and audio stay in memory.** Camera frames and microphone audio are never written to storage and are wiped after each word. | `Frame.wipe` runs right after recognition, before anything is said, and again on every exit path. `Listener` returns only whether the child spoke, never audio. Adapters must not write to storage: *checked in steps 3–4*. | `tutor_session_test.dart` (every test asserts frames are wiped before speaking) |
 | 4 | **No network while a child is using it.** No accounts, ads, third-party analytics or in-app purchases. | The engine package has no network dependency. App-level: *planned, step 5*. | `pubspec.yaml` has no runtime dependencies |
@@ -26,7 +26,16 @@ that will enforce it is named.
   appears.
 - Every entry has a category, an English word, a gender (`m` for «هَذَا», `f` for «هَذِهِ») and a
   minimum age of 3 or 6.
+- Example sentences (at most 3) are fully diacritized, use the word itself, and each needs its
+  recording before the entry is approved.
 - An approved entry names its reviewer and review date.
+
+## The look-for game
+
+After a word, the device may invite the child to find another object («هَيَّا نَبْحَثُ عَنْ كُرَة»)
+and shows its picture. `WordQuest` only picks reviewed words a child can find and safely point at
+around the house (household, furniture, food, toys, school things, clothing), never people, animals
+or vehicles that may not be there, and never anything sharp.
 
 ## Seed content status
 
