@@ -22,7 +22,7 @@ void main() {
     () {
       expect(words.approvedForLabel('cat', childAge: 4)?.id, 'cat');
       expect(lexicon.approvedForLabel('cat', childAge: 4), isNull);
-      expect(words.approvedForLabel('person', childAge: 4), isNull);
+      expect(words.approvedForLabel('gun', childAge: 4), isNull);
       expect(words.approvedForLabel('book', childAge: 4), isNull);
     },
   );

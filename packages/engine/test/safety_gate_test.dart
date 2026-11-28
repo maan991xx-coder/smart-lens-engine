@@ -32,7 +32,7 @@ void main() {
 
   test('says nothing below the confidence threshold', () {
     expect(
-      reasonFor([const Recognition('cup', 0.79)]),
+      reasonFor([const Recognition('cup', 0.64)]),
       RetryReason.lowConfidence,
     );
   });
@@ -59,14 +59,33 @@ void main() {
     expect(
       reasonFor([
         const Recognition('cup', 0.95),
-        const Recognition('knife', 0.25),
+        const Recognition('gun', 0.25),
       ]),
       RetryReason.blockedInView,
     );
     expect(
-      reasonFor([const Recognition('person', 0.99)]),
+      reasonFor([const Recognition('cigarette', 0.99)]),
       RetryReason.blockedInView,
     );
+  });
+
+  test('a sharp object is named with the caution flag', () {
+    final sharp = SafetyGate(
+      sharpLexicon(),
+      TutorConfig(childAge: 4),
+    ).decide([const Recognition('scissors', 0.9)]);
+    expect((sharp as SayWord).entry.id, 'scissors');
+    expect(sharp.caution, isTrue);
+    final cup = gate.decide([const Recognition('cup', 0.9)]) as SayWord;
+    expect(cup.caution, isFalse);
+  });
+
+  test('a person is named like any other approved word', () {
+    final decision = SafetyGate(
+      sharpLexicon(),
+      TutorConfig(childAge: 4),
+    ).decide([const Recognition('person', 0.9)]);
+    expect((decision as SayWord).entry.arabic, 'إِنْسَان');
   });
 
   test(
@@ -74,7 +93,7 @@ void main() {
     () {
       final decision = gate.decide([
         const Recognition('cup', 0.95),
-        const Recognition('knife', 0.05),
+        const Recognition('gun', 0.05),
       ]);
       expect(decision, isA<SayWord>());
     },

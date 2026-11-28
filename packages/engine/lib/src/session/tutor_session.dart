@@ -44,7 +44,7 @@ final class WordTaught extends TurnOutcome {
   final bool repeated;
 }
 
-/// Nothing safe to name; the retry phrase was played.
+/// Nothing safe to name; a guiding phrase was played instead.
 final class Retried extends TurnOutcome {
   const Retried(this.reason);
   final RetryReason reason;
@@ -60,8 +60,8 @@ final class SessionEnded extends TurnOutcome {
   const SessionEnded();
 }
 
-/// A hardware adapter failed. The child heard the retry phrase if the
-/// speaker still worked; the app may log [error] locally.
+/// A hardware adapter failed. The child heard a "let's come closer" phrase
+/// if the speaker still worked; the app may log [error] locally.
 final class TurnFailed extends TurnOutcome {
   const TurnFailed(this.error);
   final Object error;
@@ -70,9 +70,13 @@ final class TurnFailed extends TurnOutcome {
 /// One child's learning session: the full loop from pressing the button to
 /// praise, with every safety rule applied on every path.
 ///
-/// One turn: capture → recognize → wipe the frame → safety gate → say the
-/// word or the retry phrase → listen → praise or "let's say it together" →
-/// record progress.
+/// One turn: capture → recognize → wipe the frame → safety gate →
+/// «هَذِهِ ثَلَّاجَة» → an invitation to repeat and the word again → listen →
+/// praise, or "let's say it together" and the word → record progress.
+///
+/// When there is nothing safe to name, the child hears a guiding phrase that
+/// fits the reason ("let's come closer", "something new, we'll learn its
+/// name soon"), never a "no". Phrases rotate so the child is not bored.
 final class TutorSession {
   TutorSession({
     required Lexicon lexicon,
@@ -83,7 +87,9 @@ final class TutorSession {
     required Listener listener,
     required ProgressStore progress,
     Clock clock = const SystemClock(),
+    PhrasePicker? phrases,
   }) : _gate = SafetyGate(lexicon, config),
+       _phrases = phrases ?? PhrasePicker(),
        _camera = camera,
        _recognizer = recognizer,
        _speaker = speaker,
@@ -94,6 +100,7 @@ final class TutorSession {
 
   final TutorConfig config;
   final SafetyGate _gate;
+  final PhrasePicker _phrases;
   final Camera _camera;
   final Recognizer _recognizer;
   final Speaker _speaker;
@@ -139,16 +146,16 @@ final class TutorSession {
 
       switch (_gate.decide(recognitions)) {
         case SayRetry(:final reason):
-          await _sayPhrase(SafePhrase.tryAnother);
+          await _say(guidanceFor(reason));
           return Retried(reason);
-        case SayWord(:final entry):
-          return await _teach(entry);
+        case SayWord(:final entry, :final caution):
+          return await _teach(entry, caution: caution);
       }
     } catch (error) {
       // Safety rule 3 holds on the failure path too: wipe before speaking.
       frame?.wipe();
       try {
-        await _sayPhrase(SafePhrase.tryAnother);
+        await _say(PhraseKind.lookCloser);
       } catch (_) {
         // The speaker failed too; the app shows the error state.
       }
@@ -167,17 +174,30 @@ final class TutorSession {
     await _events.close();
   }
 
-  Future<TurnOutcome> _teach(LexiconEntry entry) async {
+  Future<TurnOutcome> _teach(
+    LexiconEntry entry, {
+    required bool caution,
+  }) async {
+    // «هَذِهِ ثَلَّاجَة»
+    await _say(switch (entry.gender) {
+      Gender.masculine => PhraseKind.thisMasculine,
+      Gender.feminine => PhraseKind.thisFeminine,
+    });
+    await _sayWord(entry);
+    if (caution) await _say(PhraseKind.caution);
+
+    // «مَنْ يَقُولُهَا مَعِي؟ ثَلَّاجَة»
+    await _say(PhraseKind.repeatInvite);
     await _sayWord(entry);
 
     _setState(SessionState.listening);
     final heard = await _listener.listen(timeout: config.listenTimeout);
 
     if (heard.speechDetected) {
-      await _sayPhrase(SafePhrase.wellDone);
+      await _say(PhraseKind.praise);
     } else {
       // Safety rule 6: never "wrong". Say it again, together.
-      await _sayPhrase(SafePhrase.sayItTogether);
+      await _say(PhraseKind.sayItTogether);
       await _sayWord(entry);
     }
 
@@ -197,6 +217,17 @@ final class TutorSession {
     await _speaker.play(entry.audio!);
   }
 
+  /// The guiding phrase for a turn with nothing safe to name.
+  static PhraseKind guidanceFor(RetryReason reason) => switch (reason) {
+    RetryReason.nothingSeen ||
+    RetryReason.lowConfidence ||
+    RetryReason.ambiguous => PhraseKind.lookCloser,
+    RetryReason.notInLexicon => PhraseKind.notLearnedYet,
+    RetryReason.blockedInView => PhraseKind.findSomething,
+  };
+
+  Future<void> _say(PhraseKind kind) => _sayPhrase(_phrases.next(kind));
+
   Future<void> _sayPhrase(SafePhrase phrase) async {
     _setState(SessionState.speaking);
     _emit(ShowPhrase(phrase));
@@ -205,7 +236,7 @@ final class TutorSession {
 
   Future<void> _endWithBreak() async {
     try {
-      await _sayPhrase(SafePhrase.timeForBreak);
+      await _say(PhraseKind.timeForBreak);
     } catch (_) {
       // Ending the session matters more than the goodbye.
     }

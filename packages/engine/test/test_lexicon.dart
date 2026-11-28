@@ -4,6 +4,32 @@ import 'package:smart_lens_engine/smart_lens_engine.dart';
 
 import 'fixtures.dart';
 
+/// person and scissors (approved), for the people and caution rules.
+Lexicon sharpLexicon() => Lexicon.fromJsonString(
+  jsonEncode(
+    pack([
+      entry(
+        id: 'person',
+        visionLabels: ['person'],
+        arabic: 'إِنْسَان',
+        root: ['أ', 'ن', 'س'],
+        english: 'person',
+        category: 'people',
+        audio: 'audio/ar/person.opus',
+      ),
+      entry(
+        id: 'scissors',
+        visionLabels: ['scissors'],
+        arabic: 'مِقَصّ',
+        root: ['ق', 'ص', 'ص'],
+        english: 'scissors',
+        category: 'school',
+        audio: 'audio/ar/scissors.opus',
+      ),
+    ]),
+  ),
+);
+
 /// cup (approved, 3+), mug (approved, same word family test), book
 /// (approved, 6+), cat (draft).
 Lexicon testLexicon() => Lexicon.fromJsonString(
@@ -26,6 +52,7 @@ Lexicon testLexicon() => Lexicon.fromJsonString(
         arabic: 'كُرَة',
         root: ['ك', 'ر', 'و'],
         english: 'ball',
+        gender: 'f',
         category: 'toy',
         audio: 'audio/ar/ball.opus',
       ),

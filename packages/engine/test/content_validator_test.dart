@@ -130,7 +130,7 @@ void main() {
   });
 
   group('safety', () {
-    for (final label in ['person', 'knife', 'scissors', 'wine glass']) {
+    for (final label in ['gun', 'cigarette', 'syringe', 'pill']) {
       test('rejects the blocked label "$label"', () {
         final result = ContentValidator.validate(
           pack([
@@ -141,6 +141,31 @@ void main() {
         expect(result.entries, isEmpty);
       });
     }
+
+    test('people and sharp objects may be named', () {
+      for (final label in ['person', 'knife', 'scissors']) {
+        expect(
+          ContentValidator.validate(
+            pack([
+              entry(visionLabels: [label]),
+            ]),
+          ).isValid,
+          isTrue,
+          reason: label,
+        );
+      }
+    });
+
+    test('rejects a missing or unknown gender', () {
+      expect(
+        issuePaths(pack([entry()..remove('gender')])),
+        contains('entries[0].gender'),
+      );
+      expect(
+        issuePaths(pack([entry(gender: 'x')])),
+        contains('entries[0].gender'),
+      );
+    });
 
     test('every blocked label is rejected', () {
       for (final label in SafetyPolicy.blockedVisionLabels) {

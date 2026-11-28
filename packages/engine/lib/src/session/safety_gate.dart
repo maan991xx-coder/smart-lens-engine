@@ -22,17 +22,20 @@ enum RetryReason {
   notInLexicon,
 }
 
-/// The gate's answer: either a reviewed word, or a reason to say the fixed
-/// retry phrase.
+/// The gate's answer: either a reviewed word, or a reason, which picks the
+/// fixed guiding phrase the child hears instead.
 sealed class GateDecision {
   const GateDecision();
 }
 
 final class SayWord extends GateDecision {
-  const SayWord(this.entry, this.confidence);
+  const SayWord(this.entry, this.confidence, {this.caution = false});
 
   final LexiconEntry entry;
   final double confidence;
+
+  /// A sharp object: the word is always followed by the caution phrase.
+  final bool caution;
 }
 
 final class SayRetry extends GateDecision {
@@ -92,6 +95,10 @@ final class SafetyGate {
       childAge: _config.childAge,
     );
     if (entry == null) return const SayRetry(RetryReason.notInLexicon);
-    return SayWord(entry, best.confidence);
+    return SayWord(
+      entry,
+      best.confidence,
+      caution: SafetyPolicy.cautionVisionLabels.contains(best.label),
+    );
   }
 }

@@ -51,6 +51,7 @@ abstract final class ContentValidator {
     'root',
     'relatedWords',
     'english',
+    'gender',
     'category',
     'minAge',
     'audio',
@@ -235,6 +236,14 @@ abstract final class ContentValidator {
       issues.add(ContentIssue('$path.english', 'must be a short English word'));
     }
 
+    final rawGender = raw['gender'];
+    final gender = rawGender is String ? Gender.tryParse(rawGender) : null;
+    if (gender == null) {
+      issues.add(
+        ContentIssue('$path.gender', 'must be "m" or "f" (هَذَا or هَذِهِ)'),
+      );
+    }
+
     final rawCategory = raw['category'];
     final category = rawCategory is String
         ? Category.tryParse(rawCategory)
@@ -284,6 +293,7 @@ abstract final class ContentValidator {
       root: root == null ? null : List.unmodifiable(root),
       relatedWords: List.unmodifiable(relatedWords),
       english: english as String,
+      gender: gender!,
       category: category!,
       minAge: minAge as int,
       audio: audio as String?,

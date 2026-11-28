@@ -5,7 +5,7 @@ import '../safety/safety_policy.dart';
 final class TutorConfig {
   TutorConfig({
     required this.childAge,
-    this.confidenceThreshold = 0.8,
+    this.confidenceThreshold = 0.65,
     this.ambiguityMargin = 0.15,
     this.sessionLength = const Duration(minutes: 15),
     this.listenTimeout = const Duration(seconds: 4),

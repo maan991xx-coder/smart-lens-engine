@@ -24,13 +24,12 @@ abstract final class SafetyPolicy {
   static const Duration maxSessionLength = Duration(minutes: 30);
 
   /// Vision labels the device must never name to a child, whatever a content
-  /// pack says (rule 2). People are excluded so the device never comments on
-  /// a person; the rest are sharp or adult objects.
+  /// pack says (rule 2): weapons, drugs and smoking. Seen anywhere in the
+  /// picture, they stop the turn and the device gently moves on.
+  ///
+  /// People are not blocked: the device names a person simply as «إِنْسَان»,
+  /// because the model cannot tell a man from a woman or a child.
   static const Set<String> blockedVisionLabels = {
-    'person',
-    'knife',
-    'scissors',
-    'wine glass',
     'gun',
     'pistol',
     'rifle',
@@ -41,4 +40,8 @@ abstract final class SafetyPolicy {
     'lighter',
     'razor',
   };
+
+  /// Sharp things the device names, then always follows with the fixed
+  /// caution phrase «اِنْتِبَاهٌ هَذَا شَيْءٌ حَادٌّ نَتْرُكُهُ لِلْكِبَارِ».
+  static const Set<String> cautionVisionLabels = {'knife', 'scissors'};
 }
