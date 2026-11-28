@@ -2,3 +2,8 @@
 build/
 pubspec.lock
 .DS_Store
+*.tflite
+tools/recognition_eval/photos/
+tools/recognition_eval/detections.json
+.venv/
+__pycache__/

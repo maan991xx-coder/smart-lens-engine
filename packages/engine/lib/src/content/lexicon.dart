@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../safety/safety_policy.dart';
 import 'content_validator.dart';
 import 'lexicon_entry.dart';
+import 'word_source.dart';
 
 /// Thrown when a content pack fails validation. The pack is refused whole.
 final class ContentPackException implements Exception {
@@ -17,7 +18,7 @@ final class ContentPackException implements Exception {
 
 /// The reviewed words a device may say. Safety rule 1: this is the only
 /// source of anything the child hears or sees.
-final class Lexicon {
+final class Lexicon implements WordSource {
   Lexicon._(this.packId, List<LexiconEntry> entries)
     : entries = List.unmodifiable(entries),
       _byLabel = {
@@ -45,6 +46,7 @@ final class Lexicon {
   ///
   /// Null means "say the fixed retry phrase": the label is unknown, blocked,
   /// not yet approved by a reviewer, or meant for an older child.
+  @override
   LexiconEntry? approvedForLabel(String visionLabel, {required int childAge}) {
     if (childAge < SafetyPolicy.minimumChildAge) {
       throw ArgumentError.value(

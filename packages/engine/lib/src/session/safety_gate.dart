@@ -1,4 +1,4 @@
-import '../content/lexicon.dart';
+import '../content/word_source.dart';
 import '../content/lexicon_entry.dart';
 import '../ports/ports.dart';
 import '../safety/safety_policy.dart';
@@ -45,9 +45,9 @@ final class SayRetry extends GateDecision {
 /// anything (safety rules 1 and 2). Pure and synchronous, so every case is
 /// easy to test.
 final class SafetyGate {
-  const SafetyGate(this._lexicon, this._config);
+  const SafetyGate(this._words, this._config);
 
-  final Lexicon _lexicon;
+  final WordSource _words;
   final TutorConfig _config;
 
   GateDecision decide(List<Recognition> recognitions) {
@@ -74,10 +74,10 @@ final class SafetyGate {
       final second = sorted[1];
       // Two labels for the same reviewed word (say "cup" and "mug") are not
       // a real disagreement.
-      final bestId = _lexicon
+      final bestId = _words
           .approvedForLabel(best.label, childAge: _config.childAge)
           ?.id;
-      final secondId = _lexicon
+      final secondId = _words
           .approvedForLabel(second.label, childAge: _config.childAge)
           ?.id;
       final sameWord = bestId != null && bestId == secondId;
@@ -87,7 +87,7 @@ final class SafetyGate {
       }
     }
 
-    final entry = _lexicon.approvedForLabel(
+    final entry = _words.approvedForLabel(
       best.label,
       childAge: _config.childAge,
     );
