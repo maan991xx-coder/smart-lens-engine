@@ -39,3 +39,5 @@ export 'src/session/tutor_session.dart'
         TutorEvent,
         TutorSession,
         WordTaught;
+export 'src/content/word_source.dart' show WordSource;
+export 'src/vision/detection.dart' show BoundingBox, Detection, DetectionFocus;
