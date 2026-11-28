@@ -22,3 +22,5 @@ jobs:
       - run: dart test
       - name: Validate the content pack
         run: dart run smart_lens_engine:validate_content ../../content/lexicon.json
+      - name: Check the try-it page bridge compiles
+        run: dart compile js -O2 --no-source-maps -o /tmp/engine.js tool/demo_bridge.dart

@@ -4,6 +4,9 @@ The offline, child-safe software engine for **Smart Lens (المعلم الذك�
 everyday objects in Arabic for children aged 3+. The child points the lens at an object, the device
 says its name with full diacritics, the child repeats it, and the device praises them.
 
+**Try it:** [maan991xx-coder.github.io/smart-lens-engine/demo/](https://maan991xx-coder.github.io/smart-lens-engine/demo/)
+(for the project team, not for children: it shows draft words that no teacher has reviewed yet).
+
 Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follows from it.
 
 ## How it fits together
@@ -13,6 +16,9 @@ Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follow
 - **Adapters** (later) — camera, vision model, audio. TFLite on phones, RKNN on the RK3566 board.
 - **Evaluation** (`tools/recognition_eval`, `package:smart_lens_engine/evaluation.dart`) — measures
   recognition on real photos to choose the confidence threshold.
+- **Try-it page** (`demo/`) — camera or photo in the browser, the same detector, and the real
+  `DetectionFocus` and `SafetyGate` compiled to JavaScript (`packages/engine/tool/demo_bridge.dart`).
+  Rebuild with `demo/build.sh`. Nothing leaves the browser.
 - **App shell** (later) — a Flutter app for Android first, then the same engine on the device.
 - **Content** (`content/`) — the lexicon as reviewable JSON. A teacher approves each word.
 
@@ -23,7 +29,7 @@ Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follow
 | 0 | Repository, safety rules, CI | done |
 | 1 | Content pack format, Arabic diacritics validator, seed lexicon | done (seed awaits review) |
 | 2 | Engine state machine and safety gate, with fake camera and microphone | done |
-| 3 | Object recognition: model chosen, detection focus, evaluation tools | tools done, measuring waits for household photos |
+| 3 | Object recognition: model chosen, detection focus, evaluation tools, try-it page | tools done, measuring needs close-up photos |
 | 4 | Audio: recorded words, listening for the child's repeat | |
 | 5 | Android app shell, parent gate, session limits | |
 | 6 | Field test with 3–5 children, with parents' consent | |
