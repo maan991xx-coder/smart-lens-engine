@@ -21,15 +21,23 @@ void main() {
   test('keeps blocked objects wherever they are', () {
     final recs = DetectionFocus.focus([
       const Detection('cup', 0.7, centre),
-      const Detection('person', 0.4, corner),
+      const Detection('gun', 0.4, corner),
     ]);
-    expect(recs.map((r) => r.label), containsAll(['cup', 'person']));
+    expect(recs.map((r) => r.label), containsAll(['cup', 'gun']));
   });
 
-  test('a person in the corner makes the gate stay silent', () {
+  test('a person in the corner is ignored like any other object', () {
     final recs = DetectionFocus.focus([
       const Detection('cup', 0.95, centre),
       const Detection('person', 0.4, corner),
+    ]);
+    expect(recs.map((r) => r.label), ['cup']);
+  });
+
+  test('a blocked object in the corner makes the gate stay silent', () {
+    final recs = DetectionFocus.focus([
+      const Detection('cup', 0.95, centre),
+      const Detection('gun', 0.4, corner),
     ]);
     final gate = SafetyGate(_AllWords(), TutorConfig(childAge: 4));
     expect(gate.decide(recs), isA<SayRetry>());

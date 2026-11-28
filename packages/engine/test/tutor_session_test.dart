@@ -19,12 +19,24 @@ void main() {
   /// Every audio path the device may ever play.
   final allowedAudio = {
     for (final e in lexicon.approved) e.audio!,
+    for (final e in sharpLexicon().approved) e.audio!,
     for (final p in SafePhrase.values) p.audio,
   };
 
-  TutorSession build({int childAge = 4}) {
+  /// What was played, with each phrase shown as its kind (the exact variant
+  /// rotates) and each word as its audio path.
+  List<String> heard() => [
+    for (final path in speaker.played)
+      SafePhrase.values
+              .where((p) => p.audio == path)
+              .map((p) => p.kind.name)
+              .firstOrNull ??
+          path,
+  ];
+
+  TutorSession build({int childAge = 4, Lexicon? words}) {
     final s = TutorSession(
-      lexicon: lexicon,
+      lexicon: words ?? lexicon,
       config: TutorConfig(childAge: childAge),
       camera: camera,
       recognizer: recognizer,
@@ -69,7 +81,14 @@ void main() {
 
       expect(outcome, isA<WordTaught>());
       expect((outcome as WordTaught).repeated, isTrue);
-      expect(speaker.played, ['audio/ar/cup.opus', SafePhrase.wellDone.audio]);
+      // «هَذَا كُوب. مَنْ يَقُولُهَا مَعِي؟ كُوب» … «رَائِعٌ»
+      expect(heard(), [
+        'thisMasculine',
+        'audio/ar/cup.opus',
+        'repeatInvite',
+        'audio/ar/cup.opus',
+        'praise',
+      ]);
       expect(recognizer.frameWasReadable, isTrue);
       expect(listener.lastTimeout, session.config.listenTimeout);
 
@@ -87,12 +106,14 @@ void main() {
         final outcome = await session.runTurn() as WordTaught;
 
         expect(outcome.repeated, isFalse);
-        expect(speaker.played, [
+        expect(heard(), [
+          'thisMasculine',
           'audio/ar/cup.opus',
-          SafePhrase.sayItTogether.audio,
+          'repeatInvite',
+          'audio/ar/cup.opus',
+          'sayItTogether',
           'audio/ar/cup.opus',
         ]);
-        expect(speaker.played, isNot(contains(SafePhrase.wellDone.audio)));
         expect(progress.all['cup']!.attempts, 1);
         expect(progress.all['cup']!.stars, 0);
       },
@@ -106,7 +127,23 @@ void main() {
       expect(progress.all['cup']!.stars, WordProgress.maxStars);
     });
 
-    test('the screen shows the word, then the praise', () async {
+    test('a feminine word starts with «هَذِهِ»', () async {
+      recognizer.next = [const Recognition('sports ball', 0.95)];
+      await session.runTurn();
+      expect(heard().take(2), ['thisFeminine', 'audio/ar/ball.opus']);
+    });
+
+    test('praise and invitations change from turn to turn', () async {
+      final praises = <String>{};
+      for (var i = 0; i < 6; i++) {
+        speaker.played.clear();
+        await session.runTurn();
+        praises.add(speaker.played.last);
+      }
+      expect(praises.length, greaterThan(1));
+    });
+
+    test('the screen shows the sentence, then the praise', () async {
       await session.runTurn();
       final shown = events
           .where((e) => e is ShowWord || e is ShowPhrase)
@@ -118,7 +155,13 @@ void main() {
             },
           )
           .toList();
-      expect(shown, ['كُوب', SafePhrase.wellDone.arabic]);
+      expect(shown, hasLength(5));
+      expect(shown.take(2), [SafePhrase.thisMasculine.arabic, 'كُوب']);
+      expect(shown[3], 'كُوب');
+      expect(
+        SafePhrase.of(PhraseKind.praise).map((p) => p.arabic),
+        contains(shown.last),
+      );
     });
 
     test('the states run in order and end idle', () async {
@@ -138,35 +181,62 @@ void main() {
     });
   });
 
+  test('a sharp object is named, then always the caution phrase', () async {
+    session = build(words: sharpLexicon());
+    recognizer.next = [const Recognition('scissors', 0.95)];
+    await session.runTurn();
+    expect(heard().take(3), [
+      'thisMasculine',
+      'audio/ar/scissors.opus',
+      'caution',
+    ]);
+  });
+
+  test('a person is named simply, as «إِنْسَان»', () async {
+    session = build(words: sharpLexicon());
+    recognizer.next = [const Recognition('person', 0.95)];
+    expect(await session.runTurn(), isA<WordTaught>());
+    expect(heard().take(2), ['thisMasculine', 'audio/ar/person.opus']);
+  });
+
   group('nothing safe to name', () {
-    for (final (name, recs, reason) in [
-      ('nothing seen', <Recognition>[], RetryReason.nothingSeen),
+    for (final (name, recs, reason, kind) in [
+      (
+        'nothing seen',
+        <Recognition>[],
+        RetryReason.nothingSeen,
+        PhraseKind.lookCloser,
+      ),
       (
         'low confidence',
         [const Recognition('cup', 0.5)],
         RetryReason.lowConfidence,
+        PhraseKind.lookCloser,
       ),
       (
-        'a person in view',
-        [const Recognition('person', 0.9)],
+        'something blocked in view',
+        [const Recognition('gun', 0.9)],
         RetryReason.blockedInView,
+        PhraseKind.findSomething,
       ),
       (
         'a draft word',
         [const Recognition('cat', 0.99)],
         RetryReason.notInLexicon,
+        PhraseKind.notLearnedYet,
       ),
       (
         'a word for older children',
         [const Recognition('book', 0.99)],
         RetryReason.notInLexicon,
+        PhraseKind.notLearnedYet,
       ),
     ]) {
-      test('$name: plays only the retry phrase', () async {
+      test('$name: plays one ${kind.name} phrase', () async {
         recognizer.next = recs;
         final outcome = await session.runTurn();
         expect((outcome as Retried).reason, reason);
-        expect(speaker.played, [SafePhrase.tryAnother.audio]);
+        expect(heard(), [kind.name]);
         expect(listener.lastTimeout, isNull);
         expect(progress.all, isEmpty);
       });
@@ -178,7 +248,7 @@ void main() {
       camera.failWith = StateError('camera unplugged');
       final outcome = await session.runTurn();
       expect(outcome, isA<TurnFailed>());
-      expect(speaker.played, [SafePhrase.tryAnother.audio]);
+      expect(heard(), ['lookCloser']);
       expect(session.state, SessionState.idle);
     });
 
@@ -222,7 +292,7 @@ void main() {
         clock.advance(session.config.sessionLength);
         final outcome = await session.runTurn();
         expect(outcome, isA<SessionEnded>());
-        expect(speaker.played, [SafePhrase.timeForBreak.audio]);
+        expect(heard(), ['timeForBreak']);
         expect(session.isEnded, isTrue);
         expect(camera.captured, isEmpty);
       },

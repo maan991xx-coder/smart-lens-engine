@@ -1,4 +1,5 @@
-/// Owner's try-it page: exposes the real safety gate to the browser.
+/// Owner's try-it page: exposes the real safety gate and phrases to the
+/// browser.
 ///
 /// Compiled to JavaScript for `demo/` by `demo/build.sh`. It serves draft
 /// words through `ReviewIgnoringWordSource`, so it is for the project team
@@ -14,12 +15,22 @@ import 'package:smart_lens_engine/smart_lens_engine.dart';
 @JS('smartLensDecide')
 external set _smartLensDecide(JSFunction value);
 
+@JS('smartLensPhrase')
+external set _smartLensPhrase(JSFunction value);
+
+final _phrases = PhrasePicker();
+
 String? _loadedSource;
 ReviewIgnoringWordSource? _words;
 
 void main() {
   _smartLensDecide = _decide.toJS;
+  _smartLensPhrase = _phrase.toJS;
 }
+
+/// One phrase of the kind named [kind] (a `PhraseKind` name), rotating.
+String _phrase(String kind) =>
+    _phrases.next(PhraseKind.values.byName(kind)).arabic;
 
 /// [detectionsJson] is a list of `{label, score, box: {top, left, bottom,
 /// right}}` in normalized coordinates. Returns the gate's decision as JSON.
@@ -46,10 +57,22 @@ String _decide(
     final focusedJson = [
       for (final r in focused) {'label': r.label, 'score': r.confidence},
     ];
+    final top = focused.isEmpty
+        ? null
+        : focused.reduce((a, b) => a.confidence >= b.confidence ? a : b).label;
     return jsonEncode(switch (gate.decide(focused)) {
-      SayWord(:final entry, :final confidence) => {
+      SayWord(:final entry, :final confidence, :final caution) => {
         'decision': 'word',
         'id': entry.id,
+        'intro': _phrases
+            .next(
+              entry.gender == Gender.masculine
+                  ? PhraseKind.thisMasculine
+                  : PhraseKind.thisFeminine,
+            )
+            .arabic,
+        'caution': caution ? _phrases.next(PhraseKind.caution).arabic : null,
+        'invite': _phrases.next(PhraseKind.repeatInvite).arabic,
         'arabic': entry.arabic,
         'english': entry.english,
         'root': entry.root,
@@ -60,7 +83,9 @@ String _decide(
       SayRetry(:final reason) => {
         'decision': 'retry',
         'reason': reason.name,
-        'phrase': SafePhrase.tryAnother.arabic,
+        'kind': TutorSession.guidanceFor(reason).name,
+        'phrase': _phrases.next(TutorSession.guidanceFor(reason)).arabic,
+        'top': top,
         'focused': focusedJson,
       },
     });

@@ -15,6 +15,7 @@
         "ط"
       ],
       "english": "cat",
+      "gender": "f",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -36,6 +37,7 @@
         "كِلَاب"
       ],
       "english": "dog",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -58,6 +60,7 @@
         "طَيَرَان"
       ],
       "english": "bird",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -76,6 +79,7 @@
         "ن"
       ],
       "english": "horse",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -94,6 +98,7 @@
         "ف"
       ],
       "english": "sheep",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -112,6 +117,7 @@
         "ر"
       ],
       "english": "cow",
+      "gender": "f",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -130,6 +136,7 @@
         "ل"
       ],
       "english": "elephant",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -148,6 +155,7 @@
         "ب"
       ],
       "english": "bear",
+      "gender": "m",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -166,6 +174,7 @@
         "ف"
       ],
       "english": "giraffe",
+      "gender": "f",
       "category": "animal",
       "minAge": 3,
       "review": {
@@ -184,6 +193,7 @@
         "ح"
       ],
       "english": "apple",
+      "gender": "f",
       "category": "food",
       "minAge": 3,
       "review": {
@@ -202,6 +212,7 @@
         "ز"
       ],
       "english": "banana",
+      "gender": "f",
       "category": "food",
       "minAge": 3,
       "review": {
@@ -215,6 +226,7 @@
       ],
       "arabic": "بُرْتُقَالَة",
       "english": "orange",
+      "gender": "f",
       "category": "food",
       "minAge": 3,
       "review": {
@@ -233,6 +245,7 @@
         "ر"
       ],
       "english": "carrot",
+      "gender": "f",
       "category": "food",
       "minAge": 3,
       "review": {
@@ -251,6 +264,7 @@
         "ك"
       ],
       "english": "cake",
+      "gender": "f",
       "category": "food",
       "minAge": 3,
       "review": {
@@ -269,6 +283,7 @@
         "ب"
       ],
       "english": "cup",
+      "gender": "m",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -287,6 +302,7 @@
         "ج"
       ],
       "english": "bottle",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -305,6 +321,7 @@
         "ق"
       ],
       "english": "spoon",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -323,6 +340,7 @@
         "ي"
       ],
       "english": "bowl",
+      "gender": "m",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -341,6 +359,7 @@
         "ع"
       ],
       "english": "clock",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -363,6 +382,7 @@
         "أَزْهَار"
       ],
       "english": "vase",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -381,6 +401,7 @@
         "ف"
       ],
       "english": "phone",
+      "gender": "m",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -394,6 +415,7 @@
       ],
       "arabic": "فُرْشَاة أَسْنَان",
       "english": "toothbrush",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -412,6 +434,7 @@
         "س"
       ],
       "english": "chair",
+      "gender": "m",
       "category": "furniture",
       "minAge": 3,
       "review": {
@@ -430,6 +453,7 @@
         "ر"
       ],
       "english": "bed",
+      "gender": "m",
       "category": "furniture",
       "minAge": 3,
       "review": {
@@ -448,6 +472,7 @@
         "ك"
       ],
       "english": "sofa",
+      "gender": "f",
       "category": "furniture",
       "minAge": 3,
       "review": {
@@ -461,6 +486,7 @@
       ],
       "arabic": "طَاوِلَة",
       "english": "table",
+      "gender": "f",
       "category": "furniture",
       "minAge": 3,
       "review": {
@@ -474,6 +500,7 @@
       ],
       "arabic": "تِلْفَاز",
       "english": "television",
+      "gender": "m",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -497,6 +524,7 @@
         "مَكْتَبَة"
       ],
       "english": "book",
+      "gender": "m",
       "category": "school",
       "minAge": 3,
       "review": {
@@ -515,6 +543,7 @@
         "ب"
       ],
       "english": "bag",
+      "gender": "f",
       "category": "school",
       "minAge": 3,
       "review": {
@@ -533,6 +562,7 @@
         "و"
       ],
       "english": "ball",
+      "gender": "f",
       "category": "toy",
       "minAge": 3,
       "review": {
@@ -551,6 +581,7 @@
         "ي"
       ],
       "english": "doll",
+      "gender": "f",
       "category": "toy",
       "minAge": 3,
       "review": {
@@ -572,6 +603,7 @@
         "ظِلّ"
       ],
       "english": "umbrella",
+      "gender": "f",
       "category": "household",
       "minAge": 3,
       "review": {
@@ -593,6 +625,7 @@
         "نَبَات"
       ],
       "english": "plant",
+      "gender": "f",
       "category": "nature",
       "minAge": 3,
       "review": {
@@ -614,6 +647,7 @@
         "سَارَ"
       ],
       "english": "car",
+      "gender": "f",
       "category": "vehicle",
       "minAge": 3,
       "review": {
@@ -632,6 +666,7 @@
         "ج"
       ],
       "english": "bicycle",
+      "gender": "f",
       "category": "vehicle",
       "minAge": 3,
       "review": {
@@ -650,6 +685,7 @@
         "ل"
       ],
       "english": "bus",
+      "gender": "f",
       "category": "vehicle",
       "minAge": 3,
       "review": {
@@ -672,6 +708,7 @@
         "مَطَار"
       ],
       "english": "airplane",
+      "gender": "f",
       "category": "vehicle",
       "minAge": 3,
       "review": {
@@ -690,6 +727,7 @@
         "ب"
       ],
       "english": "boat",
+      "gender": "m",
       "category": "vehicle",
       "minAge": 3,
       "review": {
@@ -708,7 +746,103 @@
         "ر"
       ],
       "english": "train",
+      "gender": "m",
       "category": "vehicle",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "person",
+      "visionLabels": [
+        "person"
+      ],
+      "arabic": "إِنْسَان",
+      "root": [
+        "أ",
+        "ن",
+        "س"
+      ],
+      "english": "person",
+      "gender": "m",
+      "category": "people",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "refrigerator",
+      "visionLabels": [
+        "refrigerator"
+      ],
+      "arabic": "ثَلَّاجَة",
+      "root": [
+        "ث",
+        "ل",
+        "ج"
+      ],
+      "english": "refrigerator",
+      "gender": "f",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "glass",
+      "visionLabels": [
+        "wine glass"
+      ],
+      "arabic": "كَأْس",
+      "root": [
+        "ك",
+        "أ",
+        "س"
+      ],
+      "english": "glass",
+      "gender": "f",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "knife",
+      "visionLabels": [
+        "knife"
+      ],
+      "arabic": "سِكِّين",
+      "root": [
+        "س",
+        "ك",
+        "ن"
+      ],
+      "english": "knife",
+      "gender": "m",
+      "category": "household",
+      "minAge": 3,
+      "review": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "scissors",
+      "visionLabels": [
+        "scissors"
+      ],
+      "arabic": "مِقَصّ",
+      "root": [
+        "ق",
+        "ص",
+        "ص"
+      ],
+      "english": "scissors",
+      "gender": "m",
+      "category": "school",
       "minAge": 3,
       "review": {
         "status": "draft"

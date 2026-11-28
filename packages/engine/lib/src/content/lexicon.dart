@@ -44,7 +44,7 @@ final class Lexicon implements WordSource {
 
   /// The entry the device may say for [visionLabel], or null.
   ///
-  /// Null means "say the fixed retry phrase": the label is unknown, blocked,
+  /// Null means "say a fixed guiding phrase": the label is unknown, blocked,
   /// not yet approved by a reviewer, or meant for an older child.
   @override
   LexiconEntry? approvedForLabel(String visionLabel, {required int childAge}) {

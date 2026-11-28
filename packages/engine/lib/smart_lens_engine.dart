@@ -6,7 +6,7 @@ export 'src/content/content_validator.dart'
     show ContentIssue, ContentValidator, ValidationResult;
 export 'src/content/lexicon.dart' show ContentPackException, Lexicon;
 export 'src/content/lexicon_entry.dart'
-    show Category, LexiconEntry, Review, ReviewStatus;
+    show Category, Gender, LexiconEntry, Review, ReviewStatus;
 export 'src/safety/safety_policy.dart' show SafetyPolicy;
 export 'src/ports/ports.dart'
     show
@@ -21,7 +21,7 @@ export 'src/ports/ports.dart'
         SystemClock;
 export 'src/session/progress.dart'
     show InMemoryProgressStore, ProgressStore, WordProgress;
-export 'src/session/safe_phrase.dart' show SafePhrase;
+export 'src/session/safe_phrase.dart' show PhraseKind, PhrasePicker, SafePhrase;
 export 'src/session/safety_gate.dart'
     show GateDecision, RetryReason, SafetyGate, SayRetry, SayWord;
 export 'src/session/tutor_config.dart' show TutorConfig;

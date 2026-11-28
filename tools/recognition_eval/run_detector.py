@@ -11,10 +11,10 @@ Photos are grouped by expected answer, one sub-folder per vision label:
       _none/      photos of things the device must NOT name
 
 Usage:
-    python run_detector.py --model efficientdet_lite0.tflite --photos photos/ --out detections.json
+    python run_detector.py --model efficientdet_lite2.tflite --photos photos/ --out detections.json
 
-Model: MediaPipe EfficientDet-Lite0 (float32), Apache-2.0, COCO labels.
-https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float32/latest/efficientdet_lite0.tflite
+Model: MediaPipe EfficientDet-Lite2 (float32), Apache-2.0, COCO labels.
+https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float32/latest/efficientdet_lite2.tflite
 """
 
 from __future__ import annotations
@@ -30,7 +30,6 @@ import numpy as np
 from PIL import Image, ImageOps
 from ai_edge_litert.interpreter import Interpreter
 
-IMAGE_SIZE = 320
 MIN_LEVEL, MAX_LEVEL = 3, 7
 ANCHOR_SCALE = 4.0
 SCALES = [2 ** (i / 3) for i in range(3)]
@@ -41,12 +40,12 @@ MAX_DETECTIONS = 20
 PHOTO_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
-def anchors() -> np.ndarray:
+def anchors(image_size: int) -> np.ndarray:
     """EfficientDet anchors as (cy, cx, h, w) in pixels, level by level."""
     out = []
     for level in range(MIN_LEVEL, MAX_LEVEL + 1):
         stride = 2 ** level
-        size = math.ceil(IMAGE_SIZE / stride)
+        size = math.ceil(image_size / stride)
         for y in range(size):
             for x in range(size):
                 cy, cx = (y + 0.5) * stride, (x + 0.5) * stride
@@ -76,11 +75,13 @@ class Detector:
         outputs = self.interpreter.get_output_details()
         self.scores_out = next(o["index"] for o in outputs if o["shape"][-1] == len(self.labels))
         self.boxes_out = next(o["index"] for o in outputs if o["shape"][-1] == 4)
-        self.anchors = anchors()
+        # Lite0 takes 320x320 pictures, Lite2 448x448: read it from the model.
+        self.size = int(self.interpreter.get_input_details()[0]["shape"][1])
+        self.anchors = anchors(self.size)
 
     def detect(self, path: Path) -> list[dict]:
         image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-        resized = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        resized = image.resize((self.size, self.size), Image.BILINEAR)
         pixels = np.asarray(resized, dtype=np.float32)[None] / 127.5 - 1.0
         self.interpreter.set_tensor(self.input, pixels)
         self.interpreter.invoke()
@@ -103,7 +104,7 @@ class Detector:
         cx = d[:, 1] * a[:, 3] + a[:, 1]
         h = np.exp(d[:, 2]) * a[:, 2]
         w = np.exp(d[:, 3]) * a[:, 3]
-        boxes = np.stack([cy - h / 2, cx - w / 2, cy + h / 2, cx + w / 2], axis=1) / IMAGE_SIZE
+        boxes = np.stack([cy - h / 2, cx - w / 2, cy + h / 2, cx + w / 2], axis=1) / self.size
         boxes = np.clip(boxes, 0.0, 1.0)
 
         order = np.argsort(-best_score[keep])

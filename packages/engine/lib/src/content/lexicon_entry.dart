@@ -9,11 +9,31 @@ enum Category {
   vehicle,
   nature,
   school,
-  clothing;
+  clothing,
+  people;
 
   static Category? tryParse(String value) {
     for (final c in Category.values) {
       if (c.name == value) return c;
+    }
+    return null;
+  }
+}
+
+/// Grammatical gender of the word, so the device says «هَذَا» or «هَذِهِ»
+/// before it.
+enum Gender {
+  masculine('m'),
+  feminine('f');
+
+  const Gender(this.code);
+
+  /// How the content pack writes it.
+  final String code;
+
+  static Gender? tryParse(String value) {
+    for (final g in Gender.values) {
+      if (g.code == value) return g;
     }
     return null;
   }
@@ -58,6 +78,7 @@ final class LexiconEntry {
     required this.root,
     required this.relatedWords,
     required this.english,
+    required this.gender,
     required this.category,
     required this.minAge,
     required this.audio,
@@ -80,6 +101,10 @@ final class LexiconEntry {
   final List<String> relatedWords;
 
   final String english;
+
+  /// Decides «هَذَا» or «هَذِهِ» before the word.
+  final Gender gender;
+
   final Category category;
 
   /// Youngest age this entry is shown to. 3 or 6.
