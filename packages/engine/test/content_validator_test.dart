@@ -156,6 +156,83 @@ void main() {
       }
     });
 
+    group('sentences', () {
+      Map<String, Object?> withSentences(List<Object?> sentences) =>
+          entry()..['sentences'] = sentences;
+
+      test('accepts diacritized sentences that use the word', () {
+        final result = ContentValidator.validate(
+          pack([
+            withSentences([
+              {
+                'arabic': 'نَشْرَبُ الْحَلِيبَ فِي الْكُوبِ',
+                'audio': 'audio/ar/cup_s1.opus',
+              },
+            ]),
+          ]),
+        );
+        expect(result.issues, isEmpty);
+        expect(
+          result.entries.single.sentences.single.audio,
+          'audio/ar/cup_s1.opus',
+        );
+      });
+
+      test('rejects a sentence without the word', () {
+        expect(
+          issuePaths(
+            pack([
+              withSentences([
+                {'arabic': 'نَشْرَبُ الْحَلِيبَ', 'audio': 'audio/ar/x.opus'},
+              ]),
+            ]),
+          ),
+          contains('entries[0].sentences[0].arabic'),
+        );
+      });
+
+      test('rejects a sentence missing diacritics', () {
+        expect(
+          issuePaths(
+            pack([
+              withSentences([
+                {'arabic': 'نشرب الحليب في الكوب', 'audio': 'audio/ar/x.opus'},
+              ]),
+            ]),
+          ),
+          contains('entries[0].sentences[0].arabic'),
+        );
+      });
+
+      test('an approved entry needs a recording of every sentence', () {
+        expect(
+          issuePaths(
+            pack([
+              withSentences([
+                {'arabic': 'الْكُوبُ عَلَى الطَّاوِلَةِ'},
+              ]),
+            ]),
+          ),
+          contains('entries[0].sentences'),
+        );
+      });
+
+      test('at most three sentences', () {
+        const one = {
+          'arabic': 'الْكُوبُ عَلَى الطَّاوِلَةِ',
+          'audio': 'audio/ar/x.opus',
+        };
+        expect(
+          issuePaths(
+            pack([
+              withSentences([one, one, one, one]),
+            ]),
+          ),
+          contains('entries[0].sentences'),
+        );
+      });
+    });
+
     test('rejects a missing or unknown gender', () {
       expect(
         issuePaths(pack([entry()..remove('gender')])),

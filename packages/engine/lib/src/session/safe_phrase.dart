@@ -31,6 +31,13 @@ enum PhraseKind {
   /// Something blocked (rule 2) is in view: move on gently.
   findSomething,
 
+  /// After a word: a little game, look for this next object. The word
+  /// follows, and the screen shows its picture.
+  questInvite,
+
+  /// The child found the object they were looking for. The word follows.
+  foundIt,
+
   /// The session time limit is reached.
   timeForBreak,
 }
@@ -102,6 +109,12 @@ enum SafePhrase {
     'هَيَّا نَبْحَثُ عَنْ شَيْءٍ نَتَعَلَّمُهُ مَعًا',
     'something_to_learn',
   ),
+
+  lookFor(PhraseKind.questInvite, 'هَيَّا نَبْحَثُ عَنْ', 'look_for'),
+  whoFinds(PhraseKind.questInvite, 'مَنْ يَجِدُ لَنَا', 'who_finds'),
+
+  foundIt(PhraseKind.foundIt, 'يَا سَلَامُ وَجَدْنَا', 'found_it'),
+  foundAtLast(PhraseKind.foundIt, 'أَخِيرًا وَجَدْنَا', 'found_at_last'),
 
   timeForBreak(PhraseKind.timeForBreak, 'وَقْتُ الرَّاحَةِ', 'time_for_break'),
   didWellToday(

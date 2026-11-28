@@ -11,11 +11,45 @@ void main() {
     expect(recs.single.confidence, 0.7);
   });
 
-  test('ignores safe objects away from the centre', () {
-    expect(
-      DetectionFocus.focus([const Detection('book', 0.9, corner)]),
-      isEmpty,
+  test('the whole picture counts: an object in the corner is seen', () {
+    final recs = DetectionFocus.focus([const Detection('book', 0.9, corner)]);
+    expect(recs.single.label, 'book');
+  });
+
+  test('the main object is the most confident one', () {
+    final recs = DetectionFocus.focus([
+      const Detection('cup', 0.6, centre),
+      const Detection('book', 0.9, corner),
+    ]);
+    expect(recs.map((r) => r.label), ['book']);
+  });
+
+  test('size and the middle break a near-tie', () {
+    const big = BoundingBox(top: 0.1, left: 0.1, bottom: 0.9, right: 0.9);
+    final main = DetectionFocus.main([
+      const Detection('book', 0.72, corner),
+      const Detection('tv', 0.70, big),
+    ]);
+    expect(main!.label, 'tv');
+  });
+
+  test('competing labels on the same object are kept for the gate', () {
+    const almostCentre = BoundingBox(
+      top: 0.32,
+      left: 0.3,
+      bottom: 0.72,
+      right: 0.7,
     );
+    final recs = DetectionFocus.focus([
+      const Detection('couch', 0.74, centre),
+      const Detection('bed', 0.53, almostCentre),
+      const Detection('book', 0.5, corner),
+    ]);
+    expect(recs.map((r) => r.label), unorderedEquals(['couch', 'bed']));
+  });
+
+  test('a blocked object is never the main object', () {
+    expect(DetectionFocus.main([const Detection('gun', 0.9, centre)]), isNull);
   });
 
   test('keeps blocked objects wherever they are', () {
@@ -26,7 +60,7 @@ void main() {
     expect(recs.map((r) => r.label), containsAll(['cup', 'gun']));
   });
 
-  test('a person in the corner is ignored like any other object', () {
+  test('a person in the corner is ignored beside a clearer object', () {
     final recs = DetectionFocus.focus([
       const Detection('cup', 0.95, centre),
       const Detection('person', 0.4, corner),

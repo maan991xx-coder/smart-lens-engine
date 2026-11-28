@@ -68,6 +68,17 @@ final class Review {
   bool get isApproved => status == ReviewStatus.approved;
 }
 
+/// A short example sentence that uses the word, said after naming it.
+final class Sentence {
+  const Sentence({required this.arabic, this.audio});
+
+  /// Fully diacritized, for example «السَّيَّارَةُ تَسِيرُ فِي الشَّارِعِ».
+  final String arabic;
+
+  /// The recording. Required once the entry is approved.
+  final String? audio;
+}
+
 /// One word the device can teach. Instances only come out of
 /// `ContentValidator`, so every field has already been checked.
 final class LexiconEntry {
@@ -77,6 +88,7 @@ final class LexiconEntry {
     required this.arabic,
     required this.root,
     required this.relatedWords,
+    this.sentences = const [],
     required this.english,
     required this.gender,
     required this.category,
@@ -99,6 +111,9 @@ final class LexiconEntry {
 
   /// Fully diacritized words from the same root, shown from age 6.
   final List<String> relatedWords;
+
+  /// Up to three example sentences, said after the word.
+  final List<Sentence> sentences;
 
   final String english;
 

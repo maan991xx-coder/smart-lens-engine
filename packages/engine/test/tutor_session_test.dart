@@ -20,6 +20,10 @@ void main() {
   final allowedAudio = {
     for (final e in lexicon.approved) e.audio!,
     for (final e in sharpLexicon().approved) e.audio!,
+    for (final e in sentenceLexicon().approved) ...[
+      e.audio!,
+      for (final s in e.sentences) s.audio!,
+    ],
     for (final p in SafePhrase.values) p.audio,
   };
 
@@ -34,7 +38,7 @@ void main() {
           path,
   ];
 
-  TutorSession build({int childAge = 4, Lexicon? words}) {
+  TutorSession build({int childAge = 4, Lexicon? words, bool quests = false}) {
     final s = TutorSession(
       lexicon: words ?? lexicon,
       config: TutorConfig(childAge: childAge),
@@ -44,6 +48,7 @@ void main() {
       listener: listener,
       progress: progress,
       clock: clock,
+      quests: quests,
     );
     s.events.listen(events.add);
     return s;
@@ -69,7 +74,16 @@ void main() {
     expect(speaker.framesWipedWhenSpeaking, everyElement(isTrue));
     // Rule 1: the screen only shows lexicon words and fixed phrases.
     for (final e in events) {
-      expect(e, anyOf(isA<StateChanged>(), isA<ShowWord>(), isA<ShowPhrase>()));
+      expect(
+        e,
+        anyOf(
+          isA<StateChanged>(),
+          isA<ShowWord>(),
+          isA<ShowPhrase>(),
+          isA<ShowSentence>(),
+          isA<ShowQuest>(),
+        ),
+      );
     }
   });
 
@@ -179,6 +193,54 @@ void main() {
         SessionState.idle,
       ]);
     });
+  });
+
+  group('the look-for game', () {
+    setUp(() => session = build(quests: true));
+
+    test('after a word, invites the child to look for another', () async {
+      recognizer.next = [const Recognition('cup', 0.95)];
+      await session.runTurn();
+      // The only other findable word for a 4-year-old is the ball.
+      expect(heard().skip(5), ['questInvite', 'audio/ar/ball.opus']);
+      expect(session.quest?.id, 'ball');
+      expect(events.whereType<ShowQuest>().single.entry.id, 'ball');
+    });
+
+    test('finding it is celebrated, then a new quest starts', () async {
+      recognizer.next = [const Recognition('cup', 0.95)];
+      await session.runTurn();
+      speaker.played.clear();
+      recognizer.next = [const Recognition('sports ball', 0.95)];
+      final outcome = await session.runTurn() as WordTaught;
+      expect(outcome.foundQuest, isTrue);
+      expect(heard().take(2), ['foundIt', 'audio/ar/ball.opus']);
+      expect(session.quest?.id, 'cup');
+    });
+
+    test('a different object does not end the quest', () async {
+      recognizer.next = [const Recognition('cup', 0.95)];
+      await session.runTurn();
+      final outcome = await session.runTurn() as WordTaught;
+      expect(outcome.foundQuest, isFalse);
+      expect(session.quest?.id, 'ball');
+    });
+  });
+
+  test('example sentences follow the word', () async {
+    session = build(words: sentenceLexicon());
+    recognizer.next = [const Recognition('car', 0.95)];
+    await session.runTurn();
+    expect(heard().take(4), [
+      'thisFeminine',
+      'audio/ar/car.opus',
+      'audio/ar/car_s1.opus',
+      'audio/ar/car_s2.opus',
+    ]);
+    expect(
+      events.whereType<ShowSentence>().map((e) => e.sentence.arabic),
+      hasLength(2),
+    );
   });
 
   test('a sharp object is named, then always the caution phrase', () async {

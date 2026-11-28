@@ -6,7 +6,7 @@ export 'src/content/content_validator.dart'
     show ContentIssue, ContentValidator, ValidationResult;
 export 'src/content/lexicon.dart' show ContentPackException, Lexicon;
 export 'src/content/lexicon_entry.dart'
-    show Category, Gender, LexiconEntry, Review, ReviewStatus;
+    show Category, Gender, LexiconEntry, Review, ReviewStatus, Sentence;
 export 'src/safety/safety_policy.dart' show SafetyPolicy;
 export 'src/ports/ports.dart'
     show
@@ -32,6 +32,8 @@ export 'src/session/tutor_session.dart'
         SessionEnded,
         SessionState,
         ShowPhrase,
+        ShowQuest,
+        ShowSentence,
         ShowWord,
         StateChanged,
         TurnFailed,
@@ -40,4 +42,5 @@ export 'src/session/tutor_session.dart'
         TutorSession,
         WordTaught;
 export 'src/content/word_source.dart' show WordSource;
+export 'src/session/word_quest.dart' show WordQuest;
 export 'src/vision/detection.dart' show BoundingBox, Detection, DetectionFocus;

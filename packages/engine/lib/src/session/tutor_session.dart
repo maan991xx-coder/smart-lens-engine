@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../content/lexicon.dart';
 import '../content/lexicon_entry.dart';
@@ -7,6 +8,7 @@ import 'progress.dart';
 import 'safe_phrase.dart';
 import 'safety_gate.dart';
 import 'tutor_config.dart';
+import 'word_quest.dart';
 
 /// Where a session is in its turn loop.
 enum SessionState { idle, capturing, recognizing, speaking, listening, ended }
@@ -32,16 +34,35 @@ final class ShowPhrase extends TutorEvent {
   final SafePhrase phrase;
 }
 
+/// One of a reviewed entry's example sentences.
+final class ShowSentence extends TutorEvent {
+  const ShowSentence(this.entry, this.sentence);
+  final LexiconEntry entry;
+  final Sentence sentence;
+}
+
+/// The next object to look for: show its picture and word until found.
+final class ShowQuest extends TutorEvent {
+  const ShowQuest(this.entry);
+  final LexiconEntry entry;
+}
+
 /// How one turn ended.
 sealed class TurnOutcome {
   const TurnOutcome();
 }
 
-/// A word was taught. [repeated] is true when the child said it back.
+/// A word was taught. [repeated] is true when the child said it back,
+/// [foundQuest] when it was the object they were looking for.
 final class WordTaught extends TurnOutcome {
-  const WordTaught(this.entry, {required this.repeated});
+  const WordTaught(
+    this.entry, {
+    required this.repeated,
+    this.foundQuest = false,
+  });
   final LexiconEntry entry;
   final bool repeated;
+  final bool foundQuest;
 }
 
 /// Nothing safe to name; a guiding phrase was played instead.
@@ -88,7 +109,11 @@ final class TutorSession {
     required ProgressStore progress,
     Clock clock = const SystemClock(),
     PhrasePicker? phrases,
-  }) : _gate = SafetyGate(lexicon, config),
+    this.quests = true,
+    Random? random,
+  }) : _lexicon = lexicon,
+       _random = random ?? Random(),
+       _gate = SafetyGate(lexicon, config),
        _phrases = phrases ?? PhrasePicker(),
        _camera = camera,
        _recognizer = recognizer,
@@ -99,6 +124,12 @@ final class TutorSession {
        _startedAt = clock.now();
 
   final TutorConfig config;
+
+  /// Whether each word ends with "let's look for…" the next object.
+  final bool quests;
+
+  final Lexicon _lexicon;
+  final Random _random;
   final SafetyGate _gate;
   final PhrasePicker _phrases;
   final Camera _camera;
@@ -114,6 +145,10 @@ final class TutorSession {
 
   SessionState _state = SessionState.idle;
   bool _busy = false;
+  LexiconEntry? _quest;
+
+  /// The object the child is looking for, if any.
+  LexiconEntry? get quest => _quest;
 
   /// Everything the app needs to draw the screen.
   Stream<TutorEvent> get events => _events.stream;
@@ -178,13 +213,27 @@ final class TutorSession {
     LexiconEntry entry, {
     required bool caution,
   }) async {
-    // «هَذِهِ ثَلَّاجَة»
-    await _say(switch (entry.gender) {
-      Gender.masculine => PhraseKind.thisMasculine,
-      Gender.feminine => PhraseKind.thisFeminine,
-    });
+    final foundQuest = _quest?.id == entry.id;
+    if (foundQuest) _quest = null;
+
+    // «هَذِهِ ثَلَّاجَة», or «يَا سَلَامُ وَجَدْنَا ثَلَّاجَة» when it was the quest.
+    await _say(
+      foundQuest
+          ? PhraseKind.foundIt
+          : switch (entry.gender) {
+              Gender.masculine => PhraseKind.thisMasculine,
+              Gender.feminine => PhraseKind.thisFeminine,
+            },
+    );
     await _sayWord(entry);
     if (caution) await _say(PhraseKind.caution);
+
+    // «الثَّلَّاجَةُ بَارِدَةٌ مِنَ الدَّاخِلِ»
+    for (final sentence in entry.sentences) {
+      _emit(ShowSentence(entry, sentence));
+      // Approved entries always carry sentence audio; the validator checks.
+      await _speaker.play(sentence.audio!);
+    }
 
     // «مَنْ يَقُولُهَا مَعِي؟ ثَلَّاجَة»
     await _say(PhraseKind.repeatInvite);
@@ -207,7 +256,28 @@ final class TutorSession {
             .record(repeated: heard.speechDetected);
     await _progress.save(current);
 
-    return WordTaught(entry, repeated: heard.speechDetected);
+    if (quests) await _startQuest(after: entry);
+
+    return WordTaught(
+      entry,
+      repeated: heard.speechDetected,
+      foundQuest: foundQuest,
+    );
+  }
+
+  /// «هَيَّا نَبْحَثُ عَنْ كُرَة», with its picture on the screen.
+  Future<void> _startQuest({required LexiconEntry after}) async {
+    final next = WordQuest.pick(
+      _lexicon.approved,
+      childAge: config.childAge,
+      exclude: after.id,
+      random: _random,
+    );
+    if (next == null) return;
+    _quest = next;
+    await _say(PhraseKind.questInvite);
+    _emit(ShowQuest(next));
+    await _speaker.play(next.audio!);
   }
 
   Future<void> _sayWord(LexiconEntry entry) async {
