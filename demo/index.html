@@ -154,6 +154,10 @@ const PICTURES = {
   doll: "🧸", umbrella: "☂️", plant: "🪴", car: "🚗", bicycle: "🚲", bus: "🚌", airplane: "✈️",
   boat: "⛵", train: "🚆", person: "🧑", glass: "🥛", knife: "🔪", scissors: "✂️",
 };
+// A playful sound after naming an animal or a vehicle (the team can move these into the lexicon).
+const SOUNDS = { cat: "مِيَاو مِيَاو", dog: "هَوْ هَوْ", bird: "تْوِيت تْوِيت", horse: "هِيييه", sheep: "مَاااع", cow: "مُووو", elephant: "بُرُووو", bear: "غْرْرْر", car: "بِيب بِيب", bus: "بِيب بِيب", bicycle: "تِرِنْ تِرِنْ", train: "تْشُو تْشُو", airplane: "وُوووش", boat: "تُوت تُوت", phone: "رِنْ رِنْ", clock: "تِكْ تَكْ", ball: "بُومْ بُومْ" };
+const FOOD = new Set(["apple", "banana", "orange", "carrot", "cake"]);
+
 const REASONS = {
   nothingSeen: "النموذج ما شاف شي.",
   blockedInView: "في الصورة شي ممنوع، فالجهاز يوجّه الطفل لغيره بلطف.",
@@ -398,9 +402,17 @@ async function teach(d) {
     r.innerHTML = "";
     const add = (html) => r.insertAdjacentHTML("beforeend", html);
 
+    // Small vocal expressions around the fixed lines keep the child listening.
+    const before = found ? phrase("cheer") : sometimes(0.6, "wonder");
+    if (before) { add(`<p class="line soft">${before}</p>`); await say(before); }
     add(`<p class="line">${opening} <b>${d.arabic}</b></p>`);
     await say(opening, d.arabic);
-    if (d.caution) { add(`<p class="line soft">${d.caution}</p>`); await say(d.caution); }
+    const after = SOUNDS[d.id] ?? (FOOD.has(d.id) ? phrase("yummy") : null);
+    if (after) { add(`<p class="line soft">${after}</p>`); await say(after); }
+    if (d.caution) {
+      const no = phrase("playfulNo");
+      add(`<p class="line soft">${no}… ${d.caution}</p>`); await say(no); await say(d.caution);
+    }
     for (const s of d.sentences) { add(`<p class="line">${s}</p>`); await say(s); }
 
     add(`<p class="line">${d.invite}… <b>${d.arabic}</b></p>`);
@@ -409,11 +421,16 @@ async function teach(d) {
     if (analyser) {
       const spoke = await listen();
       if (spoke) {
-        const p = globalThis.smartLensPhrase("praise");
-        add(`<p class="praise">${p} ⭐</p>`); burst(); await say(p);
+        const p = phrase("praise");
+        let c = phrase("cheer");
+        // Not «مُمْتَازٌ جِدًّا» right before «مُمْتَازٌ».
+        for (let i = 0; i < 5 && (c.includes(p.split(" ").at(-1)) || p.includes(c.split(" ")[0])); i++) c = phrase("cheer");
+        add(`<p class="praise">${c} ${p} ⭐</p>`); burst(); await say(c); await say(p);
+        const g = sometimes(0.3, "giggle");
+        if (g) await say(g);
       } else {
-        const p = globalThis.smartLensPhrase("sayItTogether");
-        add(`<p class="line">${p}… <b>${d.arabic}</b></p>`); await say(p, d.arabic);
+        const n = phrase("nudge"), p = phrase("sayItTogether");
+        add(`<p class="line">${n} ${p}… <b>${d.arabic}</b></p>`); await say(n); await say(p, d.arabic);
       }
     }
     card.hidden = true;
@@ -426,8 +443,10 @@ async function teach(d) {
       const q = $("quest");
       q.innerHTML = `<span class="pic">${PICTURES[next.id] ?? "🔎"}</span><span>${next.invite} <b>${next.arabic}</b></span>`;
       q.hidden = false;
-      add(`<p class="line soft">${next.invite} <b>${next.arabic}</b> 🔎</p>`);
-      await say(next.invite, next.arabic);
+      const b = sometimes(0.3, "breath"), t = phrase("transition");
+      add(`<p class="line soft">${t} ${next.invite} <b>${next.arabic}</b> 🔎</p>`);
+      if (b) await say(b);
+      await say(t); await say(next.invite, next.arabic);
     }
   } finally {
     $("card").hidden = true;
@@ -435,10 +454,15 @@ async function teach(d) {
   }
 }
 
+const phrase = (kind) => globalThis.smartLensPhrase(kind);
+const sometimes = (chance, kind) => (Math.random() < chance ? phrase(kind) : null);
+
 async function guide(d) {
   busy = true;
   try {
-    $("result").innerHTML = `<p class="line soft">${d.phrase}</p><p class="sub">${REASONS[d.reason] ?? ""}</p>`;
+    const hmm = ["nothingSeen", "lowConfidence", "ambiguous"].includes(d.reason) ? sometimes(0.7, "thinking") : null;
+    $("result").innerHTML = `<p class="line soft">${hmm ? hmm + " " : ""}${d.phrase}</p><p class="sub">${REASONS[d.reason] ?? ""}</p>`;
+    if (hmm) await say(hmm);
     await say(d.phrase);
   } finally {
     history = []; lastSpokeAt = Date.now(); busy = false;

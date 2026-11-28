@@ -40,6 +40,36 @@ enum PhraseKind {
 
   /// The session time limit is reached.
   timeForBreak,
+
+  // Short vocal expressions. They add warmth around the lines above and
+  // never replace them.
+
+  /// A happy sound before praise, or when the child finds the object.
+  cheer,
+
+  /// Surprise and wonder before naming an object, to catch attention.
+  wonder,
+
+  /// A thinking sound while the device is still not sure.
+  thinking,
+
+  /// Moves on to the next part, such as the look-for game.
+  transition,
+
+  /// A playful "no no" said only before the caution about a sharp object, never about the child.
+  playfulNo,
+
+  /// Follows the name of a food.
+  yummy,
+
+  /// A little laugh after the child speaks.
+  giggle,
+
+  /// A breath or a calm moment between parts.
+  breath,
+
+  /// Gentle help while the child is trying to say the word.
+  nudge,
 }
 
 /// The only sentences the device says besides lexicon words (safety rules 1
@@ -115,6 +145,103 @@ enum SafePhrase {
 
   foundIt(PhraseKind.foundIt, 'يَا سَلَامُ وَجَدْنَا', 'found_it'),
   foundAtLast(PhraseKind.foundIt, 'أَخِيرًا وَجَدْنَا', 'found_at_last'),
+
+  // cheer
+  yay(PhraseKind.cheer, 'يَاااي', 'yay'),
+  wow(PhraseKind.cheer, 'وَاااو', 'wow'),
+  bravo(PhraseKind.cheer, 'بِرَافُو', 'bravo'),
+  yaSalam(PhraseKind.cheer, 'يَا سَلَام', 'ya_salam'),
+  yahoo(PhraseKind.cheer, 'يَاهُوو', 'yahoo'),
+  excellentIndeed(PhraseKind.cheer, 'مُمْتَازٌ جِدًّا', 'excellent_indeed'),
+  beautiful(PhraseKind.cheer, 'جَمِيلٌ', 'beautiful'),
+  beautifulIndeed(PhraseKind.cheer, 'جَمِيلٌ جِدًّا', 'beautiful_indeed'),
+  wonderfulIndeed(PhraseKind.cheer, 'رَائِعٌ جِدًّا', 'wonderful_indeed'),
+  mashallah(PhraseKind.cheer, 'مَا شَاءَ اللَّه', 'mashallah'),
+  tabarak(PhraseKind.cheer, 'تَبَارَكَ اللَّه', 'tabarak'),
+  howLovely(PhraseKind.cheer, 'يَا حَلَاوَة', 'how_lovely'),
+  allahAllah(PhraseKind.cheer, 'اللَّه اللَّه', 'allah_allah'),
+  right(PhraseKind.cheer, 'صَحٌّ', 'right'),
+  perfect(PhraseKind.cheer, 'تَمَامٌ', 'perfect'),
+  hayel(PhraseKind.cheer, 'هَايِل', 'hayel'),
+  kafu(PhraseKind.cheer, 'كَفُو', 'kafu'),
+  yesYes(PhraseKind.cheer, 'نَعَمْ نَعَمْ نَعَمْ', 'yes_yes'),
+  aywa(PhraseKind.cheer, 'أَيْوَه', 'aywa'),
+  thatsIt(PhraseKind.cheer, 'هَذَا هُوَ', 'thats_it'),
+
+  // wonder
+  oh(PhraseKind.wonder, 'أُوه', 'oh'),
+  aha(PhraseKind.wonder, 'آهَا', 'aha'),
+  whatCould(PhraseKind.wonder, 'مَا هَذَا يَا تُرَى', 'what_could'),
+  letsLook(PhraseKind.wonder, 'لِنَنْظُرْ', 'lets_look'),
+  surprise(PhraseKind.wonder, 'مُفَاجَأَة', 'surprise'),
+  somethingLovely(PhraseKind.wonder, 'شَيْءٌ جَمِيلٌ', 'something_lovely'),
+  wowLovely(PhraseKind.wonder, 'وَاو مَا أَجْمَلَهُ', 'wow_lovely'),
+  whosHere(PhraseKind.wonder, 'مَنْ هُنَا', 'whos_here'),
+  helloHello(PhraseKind.wonder, 'أَهْلًا أَهْلًا', 'hello_hello'),
+
+  // thinking
+  hmm(PhraseKind.thinking, 'هُمْمْم', 'hmm'),
+  umm(PhraseKind.thinking, 'أَمْمْم', 'umm'),
+  oneMoment(PhraseKind.thinking, 'لَحْظَة لَحْظَة', 'one_moment'),
+  letUsSee(PhraseKind.thinking, 'خَلُّونَا نَشُوف', 'let_us_see'),
+  wonderWhat(PhraseKind.thinking, 'يَا تُرَى مَا هُوَ', 'wonder_what'),
+  thinkALittle(PhraseKind.thinking, 'نُفَكِّرُ قَلِيلًا', 'think_a_little'),
+  whereIsIt(PhraseKind.thinking, 'أَيْنَ يَا تُرَى', 'where_is_it'),
+  gettingClose(PhraseKind.thinking, 'قَرِيبٌ قَرِيبٌ', 'getting_close'),
+
+  // transition
+  comeOn(PhraseKind.transition, 'هَيَّا', 'come_on'),
+  yalla(PhraseKind.transition, 'يَلَّا', 'yalla'),
+  yallaYalla(PhraseKind.transition, 'يَلَّا يَلَّا', 'yalla_yalla'),
+  andNow(PhraseKind.transition, 'وَالْآنَ', 'and_now'),
+  okay(PhraseKind.transition, 'طَيِّب', 'okay'),
+  alright(PhraseKind.transition, 'حَسَنًا', 'alright'),
+  oneTwoThree(
+    PhraseKind.transition,
+    'وَاحِد اثْنَان ثَلَاثَة',
+    'one_two_three',
+  ),
+  areWeReady(PhraseKind.transition, 'هَلْ نَحْنُ جَاهِزُونَ', 'are_we_ready'),
+  newGame(PhraseKind.transition, 'لُعْبَةٌ جَدِيدَةٌ', 'new_game'),
+  newAdventure(PhraseKind.transition, 'مُغَامَرَةٌ جَدِيدَةٌ', 'new_adventure'),
+  letsPlay(PhraseKind.transition, 'هَيَّا نَلْعَبُ', 'lets_play'),
+
+  // playfulNo
+  noNoNo(PhraseKind.playfulNo, 'لَا لَا لَا', 'no_no_no'),
+  nuNu(PhraseKind.playfulNo, 'نُو نُو نُو', 'nu_nu'),
+  oops(PhraseKind.playfulNo, 'أُوبْس', 'oops'),
+  ohNo(PhraseKind.playfulNo, 'أُوه لَا', 'oh_no'),
+  easyNow(PhraseKind.playfulNo, 'مَهْلًا مَهْلًا', 'easy_now'),
+
+  // yummy
+  yum(PhraseKind.yummy, 'مَمْمْم لَذِيذ', 'yum'),
+  yumYum(PhraseKind.yummy, 'يَمْ يَمْ', 'yum_yum'),
+  veryTasty(PhraseKind.yummy, 'لَذِيذٌ جِدًّا', 'very_tasty'),
+  soTasty(PhraseKind.yummy, 'أَمْمْم مَا أَطْيَبَهُ', 'so_tasty'),
+
+  // giggle
+  hehe(PhraseKind.giggle, 'هِهِهِه', 'hehe'),
+  haha(PhraseKind.giggle, 'هَاهَاهَا', 'haha'),
+  heeHee(PhraseKind.giggle, 'هِي هِي هِي', 'hee_hee'),
+  whatFun(PhraseKind.giggle, 'يَا لَلْمَرَح', 'what_fun'),
+
+  // breath
+  haah(PhraseKind.breath, 'هَااه', 'haah'),
+  phew(PhraseKind.breath, 'فِيُو', 'phew'),
+  atLast(PhraseKind.breath, 'أَخِيرًا', 'at_last'),
+  ahLovely(PhraseKind.breath, 'آهْ مَا أَجْمَلَ هَذَا', 'ah_lovely'),
+  deepBreath(PhraseKind.breath, 'نَأْخُذُ نَفَسًا عَمِيقًا', 'deep_breath'),
+  inOut(PhraseKind.breath, 'شَهِيق زَفِير', 'in_out'),
+
+  // nudge
+  soClose(PhraseKind.nudge, 'قَرِيبٌ جِدًّا', 'so_close'),
+  almost(PhraseKind.nudge, 'تَقْرِيبًا', 'almost'),
+  aBitLouder(PhraseKind.nudge, 'بِصَوْتٍ أَعْلَى قَلِيلًا', 'a_bit_louder'),
+  iHear(PhraseKind.nudge, 'أَنَا أَسْمَعُ', 'i_hear'),
+  togetherTogether(PhraseKind.nudge, 'مَعًا مَعًا', 'together_together'),
+  weCan(PhraseKind.nudge, 'نَحْنُ نَسْتَطِيعُ', 'we_can'),
+  slowly(PhraseKind.nudge, 'بِهُدُوءٍ وَبِبُطْءٍ', 'slowly'),
+  stepByStep(PhraseKind.nudge, 'خُطْوَةً خُطْوَةً', 'step_by_step'),
 
   timeForBreak(PhraseKind.timeForBreak, 'وَقْتُ الرَّاحَةِ', 'time_for_break'),
   didWellToday(
