@@ -1,0 +1,34 @@
+# Safety rules — قواعد الأمان
+
+These rules are requirements, not guidelines. Code that breaks one does not ship. Each rule names
+where it is enforced and which tests prove it. A rule marked *planned* is not enforced yet; the step
+that will enforce it is named.
+
+| # | Rule | Enforced in | Proof |
+|---|------|-------------|-------|
+| 1 | **Closed content.** The child only ever hears or sees words from the reviewed lexicon. Nothing is generated at runtime: no LLM, no free text, no open chat. | `Lexicon.approvedForLabel` returns only entries from the loaded pack. | `lexicon_test.dart` |
+| 2 | **No guessing.** Below a confidence threshold, or for any object not on the allow-list, the device says a fixed, friendly "let's try another one". | Blocked labels: `SafetyPolicy.blockedVisionLabels`, rejected by the validator. Confidence gate: *planned, step 2*. | `content_validator_test.dart` |
+| 3 | **Images and audio stay in memory.** Camera frames and microphone audio are never written to storage and are wiped after each word. | *planned, steps 2–4* (the engine will have no API that writes them). | — |
+| 4 | **No network while a child is using it.** No accounts, ads, third-party analytics or in-app purchases. | The engine package has no network dependency. App-level: *planned, step 5*. | `pubspec.yaml` has no runtime dependencies |
+| 5 | **Minimal progress data.** Progress stores word id, attempts and stars only. Never the child's name, face or voice. | *planned, step 2*. | — |
+| 6 | **Always encouraging.** No "wrong" for a 3-year-old. The worst outcome is "lovely! let's say it together". | *planned, step 2 (feedback is chosen from a fixed list)*. | — |
+| 7 | **Time and volume limits.** 15-minute sessions by default, a daily limit set by parents, volume capped at a safe level. | *planned, step 5*. | — |
+| 8 | **Parent gate.** Settings and content updates sit behind a parent check. | *planned, step 5*. | — |
+| 9 | **Only reviewed, signed content.** An entry is served only when a named Arabic reviewer approved it. Content packs will be signed so nobody can slip in foreign content. | Review: `ReviewStatus.approved` + reviewer + date, checked by the validator and by `approvedForLabel`. Signing: *planned*. | `content_validator_test.dart`, `lexicon_test.dart` |
+
+## Content rules checked by the validator
+
+- Every Arabic word is fully diacritized (تشكيل كامل). Exceptions: long-vowel letters (ا ى آ, و after
+  ḍamma, ي after kasra), the silent ل of a sun-letter الـ, and the last letter of a word (pausal form).
+- Only Arabic letters, diacritics and single spaces in Arabic fields.
+- A root (جذر) has 3 or 4 Arabic letters, or is absent for loanwords.
+- Every vision label maps to exactly one entry, and no blocked label (person, knife, scissors,
+  wine glass…) appears.
+- Every entry has a category, an English word and a minimum age of 3 or 6.
+- An approved entry names its reviewer and review date.
+
+## Seed content status
+
+The words in `content/lexicon.json` were drafted by Claude and are all marked `draft`. **None of them
+is served to a child until an Arabic teacher reviews the diacritics, the root and the related words
+and marks the entry `approved`.**

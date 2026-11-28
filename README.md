@@ -1,4 +1,51 @@
 # Smart Lens Engine — محرك العدسة الذكية
 
 The offline, child-safe software engine for **Smart Lens (المعلم الذكي)**: a handheld that names
-everyday objects in Arabic for children aged 3+.
+everyday objects in Arabic for children aged 3+. The child points the lens at an object, the device
+says its name with full diacritics, the child repeats it, and the device praises them.
+
+Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follows from it.
+
+## How it fits together
+
+- **Engine core** (`packages/engine`) — pure Dart, no network, no runtime dependencies. Holds the
+  reviewed lexicon and the safety rules. It will also hold the session state machine (step 2).
+- **Adapters** (later) — camera, vision model, audio. TFLite on phones, RKNN on the RK3566 board.
+- **App shell** (later) — a Flutter app for Android first, then the same engine on the device.
+- **Content** (`content/`) — the lexicon as reviewable JSON. A teacher approves each word.
+
+## Build plan
+
+| Step | What | Status |
+|------|------|--------|
+| 0 | Repository, safety rules, CI | done |
+| 1 | Content pack format, Arabic diacritics validator, seed lexicon | done (seed awaits review) |
+| 2 | Engine state machine and safety gate, with fake camera and microphone | next |
+| 3 | Object recognition adapter, measured on real household photos | |
+| 4 | Audio: recorded words, listening for the child's repeat | |
+| 5 | Android app shell, parent gate, session limits | |
+| 6 | Field test with 3–5 children, with parents' consent | |
+| 7 | Pronunciation scoring research | |
+| 8 | Port to the RK3566 board | |
+
+## Working on the engine
+
+```sh
+cd packages/engine
+dart pub get
+dart test
+dart analyze
+dart run smart_lens_engine:validate_content ../../content/lexicon.json
+```
+
+## Reviewing content
+
+Each entry in `content/lexicon.json` starts as `"review": {"status": "draft"}` and is never shown to a
+child. To approve one, a reviewer checks the diacritics, root and related words, adds the recorded
+audio path, and sets:
+
+```json
+"review": {"status": "approved", "reviewer": "<name>", "date": "YYYY-MM-DD"}
+```
+
+The validator in CI refuses the whole pack if any entry breaks a rule.
