@@ -19,6 +19,9 @@ Read [SAFETY.md](SAFETY.md) first. Every design choice in this repository follow
 - **Try-it page** (`demo/`) — camera or photo in the browser, the same detector, and the real
   `DetectionFocus` and `SafetyGate` compiled to JavaScript (`packages/engine/tool/demo_bridge.dart`).
   Rebuild with `demo/build.sh`. Nothing leaves the browser.
+  It speaks with pre-made clips in an interim female voice (`demo/audio/`, Nour from Inworld TTS,
+  listed in `demo/audio/clips.json`). A line with no clip falls back to the browser voice.
+  The team's own recordings replace these clips.
 - **App shell** (later) — a Flutter app for Android first, then the same engine on the device.
 - **Content** (`content/`) — the lexicon as reviewable JSON. A teacher approves each word.
 
